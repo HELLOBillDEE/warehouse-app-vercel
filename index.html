@@ -7,6 +7,7 @@
     <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
     <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://unpkg.com/papaparse@5/papaparse.min.js"></script>
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -238,6 +239,7 @@
         const IconTruck = () => (<svg {...iconProps}><rect x="2.5" y="7.5" width="11" height="9" rx="1.5" /><path d="M13.5 10.5h4l3 3.5v2.5h-7z" /><circle cx="7" cy="18.5" r="1.6" /><circle cx="16.5" cy="18.5" r="1.6" /></svg>);
         const IconChart = () => (<svg {...iconProps}><path d="M4 20V10M12 20V4M20 20v-7" /><path d="M2.5 20h19" /></svg>);
         const IconFlask = () => (<svg {...iconProps}><path d="M9.5 3.5h5M10 4v5.5l-5 9a2 2 0 001.8 3h10.4a2 2 0 001.8-3l-5-9V4" /><path d="M7.5 15.5h9" /></svg>);
+        const IconImportExport = () => (<svg {...iconProps}><path d="M8 4L4 8l4 4M4 8h13" /><path d="M16 20l4-4-4-4M20 16H7" /></svg>);
         const IconLogo = () => (<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="white" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3.5l8 4v9l-8 4-8-4v-9l8-4z" /><path d="M4 7.5l8 4 8-4M12 11.5v9" /></svg>);
 
         function Home({ products, locations, stock, movements, lots, goToExpiry }) {
@@ -2881,6 +2883,158 @@
             );
         }
 
+        const PRODUCT_IO_COLUMNS = [
+            { key: 'product_code', label: 'รหัสสินค้า', type: 'text' },
+            { key: 'name', label: 'ชื่อสินค้า', type: 'text' },
+            { key: 'unit', label: 'หน่วย', type: 'text' },
+            { key: 'price', label: 'ราคาขาย', type: 'number' },
+            { key: 'wholesale_price', label: 'ราคาส่ง', type: 'number' },
+            { key: 'cost', label: 'ราคาทุน', type: 'number' },
+            { key: 'category', label: 'หมวดหมู่', type: 'text' },
+            { key: 'company', label: 'บริษัท/แบรนด์', type: 'text' },
+            { key: 'pack_unit', label: 'หน่วยที่รับจากผู้ผลิต', type: 'text' },
+            { key: 'pack_size', label: 'จำนวนหน่วยต่อแพ็ค', type: 'number' },
+            { key: 'chemical_group', label: 'กลุ่มสาร (insecticide/fungicide/herbicide/fertilizer)', type: 'text' },
+            { key: 'active_ingredient', label: 'ชื่อทางการ/สารเคมี', type: 'text' },
+            { key: 'mechanism_of_action', label: 'กลไกการออกฤทธิ์', type: 'text' },
+            { key: 'usage_info', label: 'สรรพคุณ', type: 'text' },
+            { key: 'applicable_crops', label: 'ในพื้นที่/พืชที่ใช้ได้', type: 'text' },
+            { key: 'restrictions', label: 'ข้อจำกัดการใช้', type: 'text' },
+        ];
+
+        function DataImportExport({ products, loadData, flash }) {
+            const [parsedRows, setParsedRows] = useState([]);
+            const [fileName, setFileName] = useState('');
+            const [importing, setImporting] = useState(false);
+            const [result, setResult] = useState(null);
+
+            const downloadCsv = (filename, csvText) => {
+                const blob = new Blob(['﻿' + csvText], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url; a.download = filename;
+                document.body.appendChild(a); a.click(); document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            };
+
+            const exportAll = () => {
+                const rows = products.map(p => Object.fromEntries(PRODUCT_IO_COLUMNS.map(c => [c.label, p[c.key] ?? ''])));
+                const csv = Papa.unparse(rows);
+                downloadCsv('สินค้าทั้งหมด_' + new Date().toISOString().slice(0, 10) + '.csv', csv);
+            };
+
+            const downloadTemplate = () => {
+                const csv = Papa.unparse([Object.fromEntries(PRODUCT_IO_COLUMNS.map(c => [c.label, '']))]);
+                downloadCsv('แม่แบบนำเข้าสินค้า.csv', csv);
+            };
+
+            const handleFile = (file) => {
+                if (!file) return;
+                setFileName(file.name);
+                setResult(null);
+                Papa.parse(file, {
+                    header: true,
+                    skipEmptyLines: true,
+                    complete: (res) => setParsedRows(res.data),
+                    error: (err) => flash('อ่านไฟล์ไม่สำเร็จ: ' + err.message, 'error')
+                });
+            };
+
+            const runImport = async () => {
+                if (parsedRows.length === 0) return;
+                setImporting(true);
+                let inserted = 0, updated = 0, failed = 0;
+                const errors = [];
+                for (const row of parsedRows) {
+                    try {
+                        const code = (row['รหัสสินค้า'] || '').trim();
+                        const name = (row['ชื่อสินค้า'] || '').trim();
+                        if (!code || !name) { failed++; errors.push('ข้ามแถว (ไม่มีรหัสสินค้าหรือชื่อสินค้า)'); continue; }
+                        const payload = {};
+                        PRODUCT_IO_COLUMNS.forEach(c => {
+                            const raw = row[c.label];
+                            if (raw === undefined || raw === '') return;
+                            payload[c.key] = c.type === 'number' ? parseFloat(raw) : raw.trim();
+                        });
+                        payload.product_code = code;
+                        payload.name = name;
+                        const existing = products.find(p => p.product_code === code);
+                        if (existing) {
+                            await client.from('products').update(payload).eq('id', existing.id);
+                            updated++;
+                        } else {
+                            await client.from('products').insert([payload]);
+                            inserted++;
+                        }
+                    } catch (err) {
+                        failed++;
+                        errors.push((row['รหัสสินค้า'] || '?') + ': ' + err.message);
+                    }
+                }
+                setResult({ inserted, updated, failed, errors });
+                setImporting(false);
+                setParsedRows([]);
+                setFileName('');
+                await loadData();
+            };
+
+            return (
+                <div>
+                    <h2>นำเข้า / นำออกข้อมูลสินค้า</h2>
+
+                    <h3 style={{marginBottom: '10px'}}>นำออกข้อมูล (Export)</h3>
+                    <div className="card" style={{marginBottom: '20px'}}>
+                        <div style={{fontSize: '13px', color: 'var(--text-muted)', marginBottom: '10px'}}>ดาวน์โหลดข้อมูลสินค้าทั้งหมด ({products.length} รายการ) เป็นไฟล์ CSV เปิดแก้ไขใน Excel ได้</div>
+                        <div className="row-actions">
+                            <button onClick={exportAll}>📥 ดาวน์โหลดสินค้าทั้งหมด (CSV)</button>
+                            <button className="secondary" onClick={downloadTemplate}>ดาวน์โหลดแม่แบบเปล่า</button>
+                        </div>
+                    </div>
+
+                    <h3 style={{marginBottom: '10px'}}>นำเข้าข้อมูล (Import)</h3>
+                    <div className="card">
+                        <div style={{fontSize: '13px', color: 'var(--text-muted)', marginBottom: '10px'}}>
+                            อัปโหลดไฟล์ CSV ตามรูปแบบเดียวกับที่ดาวน์โหลด — ถ้า "รหัสสินค้า" ตรงกับที่มีอยู่แล้วจะอัปเดตข้อมูล ถ้าไม่พบจะเพิ่มเป็นสินค้าใหม่
+                        </div>
+                        <label className="secondary small" style={{cursor: 'pointer', display: 'inline-block', marginBottom: '10px'}}>
+                            เลือกไฟล์ CSV...
+                            <input type="file" accept=".csv" style={{display: 'none'}} onChange={(e) => handleFile(e.target.files[0])} />
+                        </label>
+                        {fileName && <div style={{fontSize: '13px', marginBottom: '10px'}}>ไฟล์: {fileName} ({parsedRows.length} แถว)</div>}
+                        {parsedRows.length > 0 && (
+                            <>
+                                <div style={{overflowX: 'auto', marginBottom: '10px'}}>
+                                    <table>
+                                        <thead><tr><th>รหัสสินค้า</th><th>ชื่อสินค้า</th><th>ราคาขาย</th><th>หมวดหมู่</th></tr></thead>
+                                        <tbody>
+                                            {parsedRows.slice(0, 10).map((r, i) => (
+                                                <tr key={i}>
+                                                    <td>{r['รหัสสินค้า']}</td>
+                                                    <td>{r['ชื่อสินค้า']}</td>
+                                                    <td>{r['ราคาขาย']}</td>
+                                                    <td>{r['หมวดหมู่']}</td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                                {parsedRows.length > 10 && <div style={{fontSize: '12px', color: 'var(--text-muted)', marginBottom: '10px'}}>...และอีก {parsedRows.length - 10} แถว</div>}
+                                <button onClick={runImport} disabled={importing}>{importing ? 'กำลังนำเข้า...' : 'ยืนยันนำเข้า ' + parsedRows.length + ' รายการ'}</button>
+                            </>
+                        )}
+                        {result && (
+                            <div style={{marginTop: '15px', fontSize: '13px'}}>
+                                <div style={{color: '#155724'}}>เพิ่มใหม่ {result.inserted} รายการ · อัปเดต {result.updated} รายการ{result.failed > 0 ? ' · ผิดพลาด ' + result.failed + ' รายการ' : ''}</div>
+                                {result.errors.length > 0 && (
+                                    <div style={{color: '#c0392b', marginTop: '6px', whiteSpace: 'pre-line'}}>{result.errors.slice(0, 20).join('\n')}</div>
+                                )}
+                            </div>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
         function App() {
             const [currentStaff, setCurrentStaff] = useState(() => {
                 try { return JSON.parse(sessionStorage.getItem('warehouse_staff')); } catch { return null; }
@@ -2994,6 +3148,7 @@
                             <button className={'nav-tab ' + (tab === 'suppliers' ? 'active' : '')} onClick={() => selectTab('suppliers')}><IconTruck />ผู้ผลิต</button>
                             {currentStaff.is_admin && <button className={'nav-tab ' + (tab === 'stats' ? 'active' : '')} onClick={() => selectTab('stats')}><IconChart />สถิติสั่งซื้อ</button>}
                             {currentStaff.is_admin && <button className={'nav-tab ' + (tab === 'staff' ? 'active' : '')} onClick={() => selectTab('staff')}><IconUser />พนักงาน</button>}
+                            {currentStaff.is_admin && <button className={'nav-tab ' + (tab === 'io' ? 'active' : '')} onClick={() => selectTab('io')}><IconImportExport />นำเข้า/นำออก</button>}
                         </div>
                         <div style={{marginTop: 'auto', paddingTop: '16px', borderTop: '1px solid var(--border)'}}>
                             <div style={{fontSize: '12px', color: 'var(--text-muted)', marginBottom: '8px', padding: '0 6px'}}>เข้าสู่ระบบ: <strong style={{color: 'var(--text)'}}>{currentStaff.name}</strong></div>
@@ -3014,6 +3169,7 @@
                         {tab === 'suppliers' && <SupplierManagement {...shared} />}
                         {tab === 'stats' && currentStaff.is_admin && <PurchasingStats {...shared} />}
                         {tab === 'staff' && currentStaff.is_admin && <StaffManagement {...shared} />}
+                        {tab === 'io' && currentStaff.is_admin && <DataImportExport {...shared} />}
                     </div>
                 </div>
             );
