@@ -1736,6 +1736,23 @@
                                     <UnitInput value={newProd.unit} onChange={(v) => setNewProd({...newProd, unit: v})} options={BASE_UNITS} placeholder="-- เลือกหน่วย --" />
                                 </div>
                             </div>
+                            <h3 style={{margin: '14px 0 10px'}}>ราคา</h3>
+                            <div className={isAdmin ? 'grid-3' : 'grid-2'}>
+                                <div className="form-group">
+                                    <label>ราคาขาย</label>
+                                    <input type="number" value={newProd.price} onChange={(e) => setNewProd({...newProd, price: e.target.value})} />
+                                </div>
+                                <div className="form-group">
+                                    <label>ราคาส่ง</label>
+                                    <input type="number" value={newProd.wholesalePrice} onChange={(e) => setNewProd({...newProd, wholesalePrice: e.target.value})} />
+                                </div>
+                                {isAdmin && (
+                                    <div className="form-group">
+                                        <label>ราคาทุน</label>
+                                        <input type="number" value={newProd.cost} onChange={(e) => setNewProd({...newProd, cost: e.target.value})} />
+                                    </div>
+                                )}
+                            </div>
                             <div className="form-group">
                                 <label>หมวดหมู่ (ถ้ามี)</label>
                                 <input type="text" value={newProd.category} onChange={(e) => setNewProd({...newProd, category: e.target.value})} />
@@ -1780,23 +1797,6 @@
                             <div className="form-group">
                                 <label>ข้อจำกัดการใช้ (ถ้ามี)</label>
                                 <textarea value={newProd.restrictions} onChange={(e) => setNewProd({...newProd, restrictions: e.target.value})} rows="2"></textarea>
-                            </div>
-                            <h3 style={{margin: '14px 0 10px'}}>ราคา</h3>
-                            <div className={isAdmin ? 'grid-3' : 'grid-2'}>
-                                <div className="form-group">
-                                    <label>ราคาขาย</label>
-                                    <input type="number" value={newProd.price} onChange={(e) => setNewProd({...newProd, price: e.target.value})} />
-                                </div>
-                                <div className="form-group">
-                                    <label>ราคาส่ง</label>
-                                    <input type="number" value={newProd.wholesalePrice} onChange={(e) => setNewProd({...newProd, wholesalePrice: e.target.value})} />
-                                </div>
-                                {isAdmin && (
-                                    <div className="form-group">
-                                        <label>ราคาทุน</label>
-                                        <input type="number" value={newProd.cost} onChange={(e) => setNewProd({...newProd, cost: e.target.value})} />
-                                    </div>
-                                )}
                             </div>
                             <button onClick={addProduct}>บันทึกสินค้าใหม่</button>
                         </div>
@@ -1849,7 +1849,7 @@
                                         filtered.forEach(p => { if (e.target.checked) next[p.id] = true; else delete next[p.id]; });
                                         setSelectedIds(next);
                                     }} /></th>
-                                    <th>สินค้า</th><th>บริษัท</th><th>หมวดหมู่</th><th>{locFilter ? 'คงเหลือ' : 'คงเหลือรวม'}</th><th>หน่วย</th><th>ราคา</th><th>รายละเอียดสถานที่</th><th style={{position: 'sticky', right: 0, background: 'var(--card, #fff)', boxShadow: '-2px 0 4px rgba(0,0,0,0.08)'}}>จัดการ</th>
+                                    <th>สินค้า</th><th>บริษัท</th><th>หมวดหมู่</th><th>{locFilter ? 'คงเหลือ' : 'คงเหลือรวม'}</th><th>หน่วย</th><th>ราคาขาย</th><th>ราคาส่ง</th><th>รายละเอียดสถานที่</th><th style={{position: 'sticky', right: 0, background: 'var(--card, #fff)', boxShadow: '-2px 0 4px rgba(0,0,0,0.08)'}}>จัดการ</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -1901,8 +1901,8 @@
                                                 <td>{p.unit || '-'}</td>
                                                 <td>
                                                     {p.price ? p.price + ' บาท' : '-'}
-                                                    {p.wholesale_price ? <div style={{fontSize: '11px', color: 'var(--text-muted)'}}>ส่ง {p.wholesale_price} บาท</div> : null}
                                                 </td>
+                                                <td>{p.wholesale_price ? p.wholesale_price + ' บาท' : '-'}</td>
                                                 <td>
                                                     {stockedLocs.length === 0 && <span style={{fontSize: '11px', color: '#999'}}>ยังไม่มีสต็อก</span>}
                                                     {stockedLocs.map(s => {
@@ -1925,7 +1925,7 @@
                                             </tr>
                                             {isEditing && (
                                                 <tr>
-                                                    <td colSpan="9">
+                                                    <td colSpan="10">
                                                         <h3 style={{marginBottom: '10px'}}>{editMode === 'quick' ? 'แก้ไขจำนวนสต็อก (ด่วน)' : 'แก้ไขสินค้า'}</h3>
                                                         {editMode === 'full' && (<>
                                                         <div className="grid-2">
@@ -1937,6 +1937,23 @@
                                                                 <label>หน่วย</label>
                                                                 <UnitInput value={editVals.unit} onChange={(v) => setEditVals({...editVals, unit: v})} options={BASE_UNITS} placeholder="-- เลือกหน่วย --" />
                                                             </div>
+                                                        </div>
+                                                        <h3 style={{margin: '14px 0 10px'}}>ราคา</h3>
+                                                        <div className={isAdmin ? 'grid-3' : 'grid-2'}>
+                                                            <div className="form-group">
+                                                                <label>ราคาขาย</label>
+                                                                <input type="number" value={editVals.price} onChange={(e) => setEditVals({...editVals, price: e.target.value})} />
+                                                            </div>
+                                                            <div className="form-group">
+                                                                <label>ราคาส่ง</label>
+                                                                <input type="number" value={editVals.wholesalePrice} onChange={(e) => setEditVals({...editVals, wholesalePrice: e.target.value})} />
+                                                            </div>
+                                                            {isAdmin && (
+                                                                <div className="form-group">
+                                                                    <label>ราคาทุน</label>
+                                                                    <input type="number" value={editVals.cost} onChange={(e) => setEditVals({...editVals, cost: e.target.value})} />
+                                                                </div>
+                                                            )}
                                                         </div>
                                                         <div className="grid-2">
                                                             <div className="form-group">
@@ -1984,23 +2001,6 @@
                                                         <div className="form-group">
                                                             <label>ข้อจำกัดการใช้</label>
                                                             <textarea value={editVals.restrictions} onChange={(e) => setEditVals({...editVals, restrictions: e.target.value})} rows="2"></textarea>
-                                                        </div>
-                                                        <h3 style={{margin: '14px 0 10px'}}>ราคา</h3>
-                                                        <div className={isAdmin ? 'grid-3' : 'grid-2'}>
-                                                            <div className="form-group">
-                                                                <label>ราคาขาย</label>
-                                                                <input type="number" value={editVals.price} onChange={(e) => setEditVals({...editVals, price: e.target.value})} />
-                                                            </div>
-                                                            <div className="form-group">
-                                                                <label>ราคาส่ง</label>
-                                                                <input type="number" value={editVals.wholesalePrice} onChange={(e) => setEditVals({...editVals, wholesalePrice: e.target.value})} />
-                                                            </div>
-                                                            {isAdmin && (
-                                                                <div className="form-group">
-                                                                    <label>ราคาทุน</label>
-                                                                    <input type="number" value={editVals.cost} onChange={(e) => setEditVals({...editVals, cost: e.target.value})} />
-                                                                </div>
-                                                            )}
                                                         </div>
                                                         </>)}
                                                         {locations.map(l => (
