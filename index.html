@@ -240,10 +240,32 @@
         const IconFlask = () => (<svg {...iconProps}><path d="M9.5 3.5h5M10 4v5.5l-5 9a2 2 0 001.8 3h10.4a2 2 0 001.8-3l-5-9V4" /><path d="M7.5 15.5h9" /></svg>);
         const IconLogo = () => (<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="white" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3.5l8 4v9l-8 4-8-4v-9l8-4z" /><path d="M4 7.5l8 4 8-4M12 11.5v9" /></svg>);
 
-        function Home({ products, locations, stock, movements }) {
+        function Home({ products, locations, stock, movements, lots, goToExpiry }) {
             const total = stock.reduce((s, x) => s + (parseFloat(x.quantity) || 0), 0);
+            const expiryRows = (lots || [])
+                .filter(l => l.expiry_date && parseFloat(l.quantity) > 0)
+                .map(l => ({ ...l, product: products.find(p => p.id === l.product_id), days: daysUntil(l.expiry_date) }))
+                .filter(l => l.product && l.days <= 30);
+            const expiredCount = expiryRows.filter(l => l.days < 0).length;
+            const soonCount = expiryRows.filter(l => l.days >= 0).length;
             return (
                 <div>
+                    {expiryRows.length > 0 && (
+                        <div className="card" style={{borderLeft: '4px solid #dc3545', marginBottom: '20px', cursor: 'pointer'}} onClick={goToExpiry}>
+                            <div style={{display: 'flex', alignItems: 'center', gap: '10px'}}>
+                                <IconAlert />
+                                <div style={{flex: 1}}>
+                                    <strong>แจ้งเตือนสินค้าใกล้หมดอายุ/หมดอายุ</strong>
+                                    <div style={{fontSize: '13px', color: 'var(--text-muted)', marginTop: '2px'}}>
+                                        {expiredCount > 0 && <span style={{color: '#dc3545', fontWeight: 600}}>หมดอายุแล้ว {expiredCount} รายการ</span>}
+                                        {expiredCount > 0 && soonCount > 0 && ' · '}
+                                        {soonCount > 0 && <span>ใกล้หมดอายุ (ภายใน 30 วัน) {soonCount} รายการ</span>}
+                                    </div>
+                                </div>
+                                <span style={{fontSize: '12px', color: 'var(--primary)'}}>ดูทั้งหมด →</span>
+                            </div>
+                        </div>
+                    )}
                     <div className="stats">
                         <div className="stat-box"><div className="stat-icon"><IconBox /></div><div className="stat-value">{products.length}</div><div className="stat-label">สินค้า</div></div>
                         <div className="stat-box"><div className="stat-icon"><IconPin /></div><div className="stat-value">{locations.length}</div><div className="stat-label">ที่อยู่</div></div>
@@ -342,6 +364,14 @@
                                             <input type="number" value={item.costPerBaseUnit} onChange={(e) => onUpdate({ costPerBaseUnit: e.target.value })} />
                                         </div>
                                     )}
+                                    <div className="form-group" style={{marginBottom: 0}}>
+                                        <label>LOT (ถ้ามี)</label>
+                                        <input type="text" value={item.lotNumber || ''} onChange={(e) => onUpdate({ lotNumber: e.target.value })} />
+                                    </div>
+                                    <div className="form-group" style={{marginBottom: 0}}>
+                                        <label>วันหมดอายุ (ถ้ามี)</label>
+                                        <input type="date" value={item.expiryDate || ''} onChange={(e) => onUpdate({ expiryDate: e.target.value })} />
+                                    </div>
                                 </div>
                             ) : (
                                 <div style={{fontSize: '12px', color: 'var(--text-muted)', marginTop: '3px'}}>
@@ -349,14 +379,18 @@
                                 </div>
                             )}
                             {item.packSize > 1 && <div style={{fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px'}}>= {totalBase.toFixed(0)} {item.baseUnit || ''} เข้าสต็อก ({item.packQty || 0} {item.packUnit} × {item.packSize})</div>}
-                            {item.lotNumber && <div style={{fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px'}}>LOT: {item.lotNumber}{item.expiryDate ? ' · หมดอายุ ' + item.expiryDate : ''}</div>}
+                            {!onUpdate && item.lotNumber && <div style={{fontSize: '12px', color: 'var(--text-muted)', marginTop: '4px'}}>LOT: {item.lotNumber}{item.expiryDate ? ' · หมดอายุ ' + item.expiryDate : ''}</div>}
                             {!onUpdate && (isAdmin || canEditCost) && item.costPerBaseUnit !== '' && <div style={{fontSize: '12px', color: 'var(--text-muted)'}}>ต้นทุน/หน่วย: {item.costPerBaseUnit} บาท</div>}
                             {onUpdate ? (
                                 <div style={{marginTop: '8px', display: 'flex', alignItems: 'center', gap: '8px'}}>
                                     {locationPhotoPreview && <img src={locationPhotoPreview} style={{width: '44px', height: '44px', objectFit: 'cover', borderRadius: '6px', border: '1px solid var(--border)'}} />}
                                     <label className="secondary small" style={{cursor: 'pointer', display: 'inline-block'}}>
-                                        📷 {locationPhotoPreview ? 'เปลี่ยนรูปที่เก็บ' : 'ถ่ายรูปที่เก็บของ'}
+                                        📷 {locationPhotoPreview ? 'เปลี่ยนรูป' : 'ถ่ายรูปที่เก็บของ'}
                                         <input type="file" accept="image/*" capture="environment" style={{display: 'none'}} onChange={(e) => handleLocationPhoto(e.target.files[0])} />
+                                    </label>
+                                    <label className="secondary small" style={{cursor: 'pointer', display: 'inline-block'}}>
+                                        🖼️ เลือกจากคลัง
+                                        <input type="file" accept="image/*" style={{display: 'none'}} onChange={(e) => handleLocationPhoto(e.target.files[0])} />
                                     </label>
                                 </div>
                             ) : locationPhotoPreview ? (
@@ -614,16 +648,16 @@
                         </div>
                         <div className="grid-3">
                             <div className="form-group">
-                                <label>จำนวนหน่วยต่อแพ็ค</label>
-                                <input type="number" min="1" value={packSize} onChange={(e) => setPackSize(e.target.value)} />
+                                <label>LOT (ถ้ามี)</label>
+                                <input type="text" value={lotNumber} onChange={(e) => setLotNumber(e.target.value)} />
                             </div>
                             <div className="form-group">
                                 <label>จำนวนที่รับ ({packUnit || 'หน่วย'})</label>
                                 <input type="number" min="1" value={packQty} onChange={(e) => setPackQty(e.target.value)} />
                             </div>
                             <div className="form-group">
-                                <label>LOT (ถ้ามี)</label>
-                                <input type="text" value={lotNumber} onChange={(e) => setLotNumber(e.target.value)} />
+                                <label>จำนวนหน่วยต่อแพ็ค</label>
+                                <input type="number" min="1" value={packSize} onChange={(e) => setPackSize(e.target.value)} />
                             </div>
                         </div>
                         <div className="form-group">
@@ -934,7 +968,7 @@
             return 'PO' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + pad(d.getHours()) + pad(d.getMinutes()) + pad(d.getSeconds()) + Math.floor(Math.random() * 90 + 10);
         };
 
-        function PoForm({ poId, products, suppliers, staffName, flash, onDone, onCancel }) {
+        function PoForm({ poId, products, suppliers, staffName, flash, onDone, onCancel, isAdmin }) {
             const [loading, setLoading] = useState(!!poId);
             const [supplierName, setSupplierName] = useState('');
             const [orderDate, setOrderDate] = useState(new Date().toISOString().slice(0, 10));
@@ -1127,19 +1161,21 @@
                                 <UnitInput key={'po-base-' + itemFormKey + '-' + pid} value={baseUnit} onChange={setBaseUnit} options={BASE_UNITS} placeholder="-- เลือกหน่วยย่อย --" />
                             </div>
                         </div>
-                        <div className="grid-3">
-                            <div className="form-group">
-                                <label>จำนวนหน่วยต่อแพ็ค</label>
-                                <input type="number" min="1" value={packSize} onChange={(e) => setPackSize(e.target.value)} />
-                            </div>
+                        <div className={isAdmin ? 'grid-3' : 'grid-2'}>
                             <div className="form-group">
                                 <label>จำนวนที่สั่งซื้อ ({packUnit || 'หน่วย'})</label>
                                 <input type="number" min="1" value={packQty} onChange={(e) => setPackQty(e.target.value)} />
                             </div>
                             <div className="form-group">
-                                <label>ต้นทุน/หน่วยย่อย (บาท) {costLoading && '(กำลังดึงราคาล่าสุด...)'}</label>
-                                <input type="number" value={cost} onChange={(e) => setCost(e.target.value)} />
+                                <label>จำนวนหน่วยต่อแพ็ค</label>
+                                <input type="number" min="1" value={packSize} onChange={(e) => setPackSize(e.target.value)} />
                             </div>
+                            {isAdmin && (
+                                <div className="form-group">
+                                    <label>ต้นทุน/หน่วยย่อย (บาท, ถ้าไม่กรอกใช้ราคาล่าสุด) {costLoading && '(กำลังดึงราคาล่าสุด...)'}</label>
+                                    <input type="number" value={cost} onChange={(e) => setCost(e.target.value)} />
+                                </div>
+                            )}
                         </div>
                         {packQty && packSize && parseFloat(packSize) > 1 && (
                             <div style={{fontSize: '12px', color: 'var(--text-muted)', marginBottom: '10px'}}>
@@ -1267,7 +1303,7 @@
             );
         }
 
-        function PurchaseOrders({ products, suppliers, loadData, msg, msgType, flash, staffName, goReceiveFromPo }) {
+        function PurchaseOrders({ products, suppliers, loadData, msg, msgType, flash, staffName, goReceiveFromPo, isAdmin }) {
             const [pos, setPos] = useState([]);
             const [loadingList, setLoadingList] = useState(true);
             const [view, setView] = useState('list');
@@ -1288,7 +1324,7 @@
             const filtered = filterStatus ? pos.filter(p => p.status === filterStatus) : pos;
 
             if (view === 'form') {
-                return <PoForm poId={activeId} products={products} suppliers={suppliers} staffName={staffName} flash={flash} onDone={backToList} onCancel={backToList} />;
+                return <PoForm poId={activeId} products={products} suppliers={suppliers} staffName={staffName} flash={flash} onDone={backToList} onCancel={backToList} isAdmin={isAdmin} />;
             }
             if (view === 'detail') {
                 return <PoDetail poId={activeId} products={products} onBack={backToList} onReceiveFromPo={goReceiveFromPo} />;
@@ -1336,6 +1372,8 @@
             const [loading, setLoading] = useState(true);
             const [supplierFilter, setSupplierFilter] = useState('');
             const [monthFilter, setMonthFilter] = useState('');
+            const [productSearch, setProductSearch] = useState('');
+            const [showBreakdown, setShowBreakdown] = useState(false);
 
             useEffect(() => {
                 (async () => {
@@ -1367,9 +1405,11 @@
             const supplierNames = [...new Set(receipts.map(r => r.supplier_name).filter(Boolean))].sort();
             const months = [...new Set(receipts.map(r => r.receipt_date?.slice(0, 7)).filter(Boolean))].sort().reverse();
 
+            const q = productSearch.trim();
             const filteredRows = rows.filter(r => {
                 if (supplierFilter && r.receipt.supplier_name !== supplierFilter) return false;
                 if (monthFilter && r.receipt.receipt_date?.slice(0, 7) !== monthFilter) return false;
+                if (q && !(r.product?.name?.includes(q) || r.product?.product_code?.includes(q.toUpperCase()))) return false;
                 return true;
             });
 
@@ -1382,7 +1422,7 @@
                 byProduct[r.product_id].qty += r.qty;
                 byProduct[r.product_id].total += r.total;
             });
-            const top10 = Object.values(byProduct).sort((a, b) => b.qty - a.qty).slice(0, 10);
+            const productRanking = Object.values(byProduct).sort((a, b) => b.qty - a.qty);
 
             const bySupplier = {};
             filteredRows.forEach(r => {
@@ -1402,7 +1442,11 @@
             return (
                 <div>
                     <h2>สถิติการสั่งซื้อ</h2>
-                    <div className="grid-2" style={{marginBottom: '15px'}}>
+                    <div className="grid-3" style={{marginBottom: '15px'}}>
+                        <div className="form-group">
+                            <label>ค้นหาสินค้า (ชื่อ/รหัส)</label>
+                            <input type="text" placeholder="ค้นหา..." value={productSearch} onChange={(e) => setProductSearch(e.target.value)} />
+                        </div>
                         <div className="form-group">
                             <label>กรองตามผู้ขาย/ซัพพลายเออร์</label>
                             <select value={supplierFilter} onChange={(e) => setSupplierFilter(e.target.value)}>
@@ -1419,27 +1463,51 @@
                         </div>
                     </div>
 
-                    <div className="card" style={{textAlign: 'center', marginBottom: '20px'}}>
+                    <div className="card" style={{textAlign: 'center', marginBottom: '20px', cursor: 'pointer'}} onClick={() => setShowBreakdown(!showBreakdown)}>
                         <div style={{fontSize: '13px', color: 'var(--text-muted)'}}>
                             ยอดซื้อรวม{supplierFilter ? ' จาก ' + supplierFilter : ''}{monthFilter ? ' เดือน ' + formatMonthYm(monthFilter) : ''}
                         </div>
                         <div style={{fontSize: '28px', fontWeight: 700}}>{formatBaht(grandTotal)}</div>
                         <div style={{fontSize: '12px', color: 'var(--text-muted)'}}>{filteredRows.length} รายการสินค้า จาก {receiptCount} ใบรับสินค้า</div>
+                        <div style={{fontSize: '12px', color: 'var(--primary)', marginTop: '4px'}}>{showBreakdown ? 'ซ่อนรายการ ▲' : 'ดูรายการที่สั่งซื้อ ▼'}</div>
                     </div>
 
-                    <h3 style={{marginBottom: '10px'}}>Top 10 สินค้าที่สั่งซื้อมากที่สุด (ตามจำนวน)</h3>
+                    {showBreakdown && (
+                        <div style={{overflowX: 'auto', marginBottom: '20px'}}>
+                            <table>
+                                <thead><tr><th>วันที่</th><th>เลขที่ใบรับ</th><th>ผู้ขาย</th><th>สินค้า</th><th>จำนวน</th><th>ต้นทุน/หน่วย</th><th>รวม</th></tr></thead>
+                                <tbody>
+                                    {filteredRows.slice().sort((a, b) => (b.receipt.receipt_date || '').localeCompare(a.receipt.receipt_date || '')).map((r, i) => (
+                                        <tr key={i}>
+                                            <td>{r.receipt.receipt_date}</td>
+                                            <td>{r.receipt.receipt_no}</td>
+                                            <td>{r.receipt.supplier_name}</td>
+                                            <td>{r.product ? r.product.product_code + ' - ' + r.product.name : '-'}</td>
+                                            <td>{r.qty.toFixed(0)} {r.product?.unit || ''}</td>
+                                            <td>{formatBaht(parseFloat(r.cost_per_base_unit) || 0)}</td>
+                                            <td>{formatBaht(r.total)}</td>
+                                        </tr>
+                                    ))}
+                                    {filteredRows.length === 0 && (<tr><td colSpan="7" style={{textAlign: 'center', color: 'var(--text-muted)'}}>ไม่มีข้อมูล</td></tr>)}
+                                </tbody>
+                            </table>
+                        </div>
+                    )}
+
+                    <h3 style={{marginBottom: '10px'}}>สินค้าที่สั่งซื้อ (เรียงตามจำนวน)</h3>
                     <table>
-                        <thead><tr><th>อันดับ</th><th>สินค้า</th><th>จำนวนรวม</th><th>มูลค่ารวม</th></tr></thead>
+                        <thead><tr><th>อันดับ</th><th>สินค้า</th><th>จำนวนรวม</th><th>ต้นทุนเฉลี่ย/หน่วย</th><th>มูลค่ารวม</th></tr></thead>
                         <tbody>
-                            {top10.map((r, i) => (
+                            {productRanking.map((r, i) => (
                                 <tr key={i}>
                                     <td>{i + 1}</td>
                                     <td>{r.product ? r.product.product_code + ' - ' + r.product.name : '-'}</td>
                                     <td>{r.qty.toFixed(0)} {r.product?.unit || ''}</td>
+                                    <td>{formatBaht(r.qty ? r.total / r.qty : 0)}</td>
                                     <td>{formatBaht(r.total)}</td>
                                 </tr>
                             ))}
-                            {top10.length === 0 && (<tr><td colSpan="4" style={{textAlign: 'center', color: 'var(--text-muted)'}}>ไม่มีข้อมูล</td></tr>)}
+                            {productRanking.length === 0 && (<tr><td colSpan="5" style={{textAlign: 'center', color: 'var(--text-muted)'}}>ไม่มีข้อมูล</td></tr>)}
                         </tbody>
                     </table>
 
@@ -1477,7 +1545,7 @@
             const [editVals, setEditVals] = useState({});
             const [showAdd, setShowAdd] = useState(false);
             const [displayLimit, setDisplayLimit] = useState(50);
-            const [newProd, setNewProd] = useState({ code: '', name: '', unit: '', price: '', cost: '', wholesalePrice: '', category: '', company: '', packUnit: '', packSize: '', activeIngredient: '', usageInfo: '', restrictions: '', chemicalGroup: '' });
+            const [newProd, setNewProd] = useState({ code: '', name: '', unit: '', price: '', cost: '', wholesalePrice: '', category: '', company: '', packUnit: '', packSize: '', activeIngredient: '', mechanismOfAction: '', usageInfo: '', applicableCrops: '', restrictions: '', chemicalGroup: '' });
             const [selectedIds, setSelectedIds] = useState({});
             const [bulkVals, setBulkVals] = useState({ category: '', chemicalGroup: '', price: '', company: '' });
             const [bulkSaving, setBulkSaving] = useState(false);
@@ -1520,7 +1588,9 @@
                         pack_unit: newProd.packUnit.trim() || null,
                         pack_size: newProd.packSize === '' ? null : parseFloat(newProd.packSize),
                         active_ingredient: newProd.activeIngredient.trim() || null,
+                        mechanism_of_action: newProd.mechanismOfAction.trim() || null,
                         usage_info: newProd.usageInfo.trim() || null,
+                        applicable_crops: newProd.applicableCrops.trim() || null,
                         restrictions: newProd.restrictions.trim() || null,
                         chemical_group: newProd.chemicalGroup || null
                     };
@@ -1530,7 +1600,7 @@
                     }
                     await client.from('products').insert([payload]);
                     flash('เพิ่มสินค้าใหม่สำเร็จ', 'success');
-                    setNewProd({ code: '', name: '', unit: '', price: '', cost: '', wholesalePrice: '', category: '', company: '', packUnit: '', packSize: '', activeIngredient: '', usageInfo: '', restrictions: '', chemicalGroup: '' });
+                    setNewProd({ code: '', name: '', unit: '', price: '', cost: '', wholesalePrice: '', category: '', company: '', packUnit: '', packSize: '', activeIngredient: '', mechanismOfAction: '', usageInfo: '', applicableCrops: '', restrictions: '', chemicalGroup: '' });
                     setShowAdd(false);
                     await loadData();
                 } catch (err) {
@@ -1553,7 +1623,8 @@
                 setEditVals({
                     name: p.name, unit: p.unit || '', price: p.price || '', cost: p.cost || '', wholesalePrice: p.wholesale_price || '',
                     packUnit: p.pack_unit || '', packSize: p.pack_size || '', category: p.category || '', company: p.company || '',
-                    activeIngredient: p.active_ingredient || '', usageInfo: p.usage_info || '', restrictions: p.restrictions || '',
+                    activeIngredient: p.active_ingredient || '', mechanismOfAction: p.mechanism_of_action || '',
+                    usageInfo: p.usage_info || '', applicableCrops: p.applicable_crops || '', restrictions: p.restrictions || '',
                     chemicalGroup: p.chemical_group || '',
                     qtyByLoc, lotByLoc, expiryByLoc
                 });
@@ -1568,7 +1639,8 @@
                         name: editVals.name, unit: editVals.unit, price: editVals.price === '' ? null : parseFloat(editVals.price),
                         pack_unit: editVals.packUnit.trim() || null, pack_size: editVals.packSize === '' ? null : parseFloat(editVals.packSize),
                         category: editVals.category.trim() || null, company: editVals.company.trim() || null,
-                        active_ingredient: editVals.activeIngredient.trim() || null, usage_info: editVals.usageInfo.trim() || null,
+                        active_ingredient: editVals.activeIngredient.trim() || null, mechanism_of_action: editVals.mechanismOfAction.trim() || null,
+                        usage_info: editVals.usageInfo.trim() || null, applicable_crops: editVals.applicableCrops.trim() || null,
                         restrictions: editVals.restrictions.trim() || null, chemical_group: editVals.chemicalGroup || null
                     };
                     if (isAdmin) {
@@ -1664,15 +1736,9 @@
                                     <UnitInput value={newProd.unit} onChange={(v) => setNewProd({...newProd, unit: v})} options={BASE_UNITS} placeholder="-- เลือกหน่วย --" />
                                 </div>
                             </div>
-                            <div className="grid-2">
-                                <div className="form-group">
-                                    <label>ราคา</label>
-                                    <input type="number" value={newProd.price} onChange={(e) => setNewProd({...newProd, price: e.target.value})} />
-                                </div>
-                                <div className="form-group">
-                                    <label>หมวดหมู่ (ถ้ามี)</label>
-                                    <input type="text" value={newProd.category} onChange={(e) => setNewProd({...newProd, category: e.target.value})} />
-                                </div>
+                            <div className="form-group">
+                                <label>หมวดหมู่ (ถ้ามี)</label>
+                                <input type="text" value={newProd.category} onChange={(e) => setNewProd({...newProd, category: e.target.value})} />
                             </div>
                             <div className="form-group">
                                 <label>บริษัท/แบรนด์ (ถ้ามี)</label>
@@ -1700,25 +1766,38 @@
                                 <input type="text" value={newProd.activeIngredient} onChange={(e) => setNewProd({...newProd, activeIngredient: e.target.value})} />
                             </div>
                             <div className="form-group">
+                                <label>กลไกการออกฤทธิ์ (ถ้ามี)</label>
+                                <input type="text" value={newProd.mechanismOfAction} onChange={(e) => setNewProd({...newProd, mechanismOfAction: e.target.value})} />
+                            </div>
+                            <div className="form-group">
                                 <label>สรรพคุณ / ใช้รักษา-กำจัดอะไร (ถ้ามี)</label>
                                 <textarea value={newProd.usageInfo} onChange={(e) => setNewProd({...newProd, usageInfo: e.target.value})} rows="2"></textarea>
+                            </div>
+                            <div className="form-group">
+                                <label>ในพื้นที่ / พืชที่ใช้ได้ (ถ้ามี)</label>
+                                <input type="text" value={newProd.applicableCrops} onChange={(e) => setNewProd({...newProd, applicableCrops: e.target.value})} />
                             </div>
                             <div className="form-group">
                                 <label>ข้อจำกัดการใช้ (ถ้ามี)</label>
                                 <textarea value={newProd.restrictions} onChange={(e) => setNewProd({...newProd, restrictions: e.target.value})} rows="2"></textarea>
                             </div>
-                            {isAdmin && (
-                                <div className="grid-2">
+                            <h3 style={{margin: '14px 0 10px'}}>ราคา</h3>
+                            <div className={isAdmin ? 'grid-3' : 'grid-2'}>
+                                <div className="form-group">
+                                    <label>ราคาขาย</label>
+                                    <input type="number" value={newProd.price} onChange={(e) => setNewProd({...newProd, price: e.target.value})} />
+                                </div>
+                                <div className="form-group">
+                                    <label>ราคาส่ง</label>
+                                    <input type="number" value={newProd.wholesalePrice} onChange={(e) => setNewProd({...newProd, wholesalePrice: e.target.value})} />
+                                </div>
+                                {isAdmin && (
                                     <div className="form-group">
                                         <label>ราคาทุน</label>
                                         <input type="number" value={newProd.cost} onChange={(e) => setNewProd({...newProd, cost: e.target.value})} />
                                     </div>
-                                    <div className="form-group">
-                                        <label>ราคาส่ง</label>
-                                        <input type="number" value={newProd.wholesalePrice} onChange={(e) => setNewProd({...newProd, wholesalePrice: e.target.value})} />
-                                    </div>
-                                </div>
-                            )}
+                                )}
+                            </div>
                             <button onClick={addProduct}>บันทึกสินค้าใหม่</button>
                         </div>
                     )}
@@ -1820,7 +1899,10 @@
                                                 <td>{p.category ? <span className="badge badge-adj">{p.category}</span> : '-'}</td>
                                                 <td style={{fontWeight: 700, fontSize: '16px'}}>{tot.toFixed(0)}</td>
                                                 <td>{p.unit || '-'}</td>
-                                                <td>{p.price ? p.price + ' บาท' : '-'}</td>
+                                                <td>
+                                                    {p.price ? p.price + ' บาท' : '-'}
+                                                    {p.wholesale_price ? <div style={{fontSize: '11px', color: 'var(--text-muted)'}}>ส่ง {p.wholesale_price} บาท</div> : null}
+                                                </td>
                                                 <td>
                                                     {stockedLocs.length === 0 && <span style={{fontSize: '11px', color: '#999'}}>ยังไม่มีสต็อก</span>}
                                                     {stockedLocs.map(s => {
@@ -1846,7 +1928,7 @@
                                                     <td colSpan="9">
                                                         <h3 style={{marginBottom: '10px'}}>{editMode === 'quick' ? 'แก้ไขจำนวนสต็อก (ด่วน)' : 'แก้ไขสินค้า'}</h3>
                                                         {editMode === 'full' && (<>
-                                                        <div className="grid-3">
+                                                        <div className="grid-2">
                                                             <div className="form-group">
                                                                 <label>ชื่อ</label>
                                                                 <input type="text" value={editVals.name} onChange={(e) => setEditVals({...editVals, name: e.target.value})} />
@@ -1854,10 +1936,6 @@
                                                             <div className="form-group">
                                                                 <label>หน่วย</label>
                                                                 <UnitInput value={editVals.unit} onChange={(v) => setEditVals({...editVals, unit: v})} options={BASE_UNITS} placeholder="-- เลือกหน่วย --" />
-                                                            </div>
-                                                            <div className="form-group">
-                                                                <label>ราคา</label>
-                                                                <input type="number" value={editVals.price} onChange={(e) => setEditVals({...editVals, price: e.target.value})} />
                                                             </div>
                                                         </div>
                                                         <div className="grid-2">
@@ -1892,25 +1970,38 @@
                                                             <input type="text" value={editVals.activeIngredient} onChange={(e) => setEditVals({...editVals, activeIngredient: e.target.value})} />
                                                         </div>
                                                         <div className="form-group">
+                                                            <label>กลไกการออกฤทธิ์</label>
+                                                            <input type="text" value={editVals.mechanismOfAction} onChange={(e) => setEditVals({...editVals, mechanismOfAction: e.target.value})} />
+                                                        </div>
+                                                        <div className="form-group">
                                                             <label>สรรพคุณ / ใช้รักษา-กำจัดอะไร</label>
                                                             <textarea value={editVals.usageInfo} onChange={(e) => setEditVals({...editVals, usageInfo: e.target.value})} rows="2"></textarea>
+                                                        </div>
+                                                        <div className="form-group">
+                                                            <label>ในพื้นที่ / พืชที่ใช้ได้</label>
+                                                            <input type="text" value={editVals.applicableCrops} onChange={(e) => setEditVals({...editVals, applicableCrops: e.target.value})} />
                                                         </div>
                                                         <div className="form-group">
                                                             <label>ข้อจำกัดการใช้</label>
                                                             <textarea value={editVals.restrictions} onChange={(e) => setEditVals({...editVals, restrictions: e.target.value})} rows="2"></textarea>
                                                         </div>
-                                                        {isAdmin && (
-                                                            <div className="grid-2">
+                                                        <h3 style={{margin: '14px 0 10px'}}>ราคา</h3>
+                                                        <div className={isAdmin ? 'grid-3' : 'grid-2'}>
+                                                            <div className="form-group">
+                                                                <label>ราคาขาย</label>
+                                                                <input type="number" value={editVals.price} onChange={(e) => setEditVals({...editVals, price: e.target.value})} />
+                                                            </div>
+                                                            <div className="form-group">
+                                                                <label>ราคาส่ง</label>
+                                                                <input type="number" value={editVals.wholesalePrice} onChange={(e) => setEditVals({...editVals, wholesalePrice: e.target.value})} />
+                                                            </div>
+                                                            {isAdmin && (
                                                                 <div className="form-group">
                                                                     <label>ราคาทุน</label>
                                                                     <input type="number" value={editVals.cost} onChange={(e) => setEditVals({...editVals, cost: e.target.value})} />
                                                                 </div>
-                                                                <div className="form-group">
-                                                                    <label>ราคาส่ง</label>
-                                                                    <input type="number" value={editVals.wholesalePrice} onChange={(e) => setEditVals({...editVals, wholesalePrice: e.target.value})} />
-                                                                </div>
-                                                            </div>
-                                                        )}
+                                                            )}
+                                                        </div>
                                                         </>)}
                                                         {locations.map(l => (
                                                             <div key={l.id} style={{border: '1px solid var(--border)', borderRadius: '10px', padding: '10px', marginBottom: '10px'}}>
@@ -2177,10 +2268,42 @@
 
         function History({ products, locations, movements }) {
             const [filterType, setFilterType] = useState('');
-            const filtered = filterType ? movements.filter(m => m.movement_type === filterType) : movements;
+            const [search, setSearch] = useState('');
+            const [dateFrom, setDateFrom] = useState('');
+            const [dateTo, setDateTo] = useState('');
+
+            const rows = movements.map(m => ({ ...m, product: products.find(x => x.id === m.product_id), location: locations.find(x => x.id === m.location_id) }));
+            const q = search.trim();
+            const filtered = rows
+                .filter(m => !filterType || m.movement_type === filterType)
+                .filter(m => {
+                    if (!q) return true;
+                    return m.product?.name?.includes(q) || m.product?.product_code?.includes(q.toUpperCase()) || m.product?.company?.includes(q);
+                })
+                .filter(m => {
+                    if (!dateFrom && !dateTo) return true;
+                    const d = m.created_at.slice(0, 10);
+                    if (dateFrom && d < dateFrom) return false;
+                    if (dateTo && d > dateTo) return false;
+                    return true;
+                });
             return (
                 <div>
                     <h2>ประวัติการเข้าออก</h2>
+                    <div className="grid-3" style={{marginBottom: '10px'}}>
+                        <div className="form-group">
+                            <label>ค้นหา (ชื่อสินค้า/รหัส/ผู้ผลิต)</label>
+                            <input type="text" placeholder="ค้นหา..." value={search} onChange={(e) => setSearch(e.target.value)} />
+                        </div>
+                        <div className="form-group">
+                            <label>ตั้งแต่วันที่</label>
+                            <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
+                        </div>
+                        <div className="form-group">
+                            <label>ถึงวันที่</label>
+                            <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
+                        </div>
+                    </div>
                     <div className="form-group" style={{maxWidth: '250px'}}>
                         <label>กรองตามประเภท</label>
                         <select value={filterType} onChange={(e) => setFilterType(e.target.value)}>
@@ -2193,17 +2316,18 @@
                     </div>
                     <table>
                         <thead>
-                            <tr><th>วันที่</th><th>สินค้า</th><th>ที่อยู่</th><th>ประเภท</th><th>จำนวนที่เปลี่ยน</th><th>พนักงาน</th><th>หมายเหตุ</th></tr>
+                            <tr><th>วันที่</th><th>สินค้า</th><th>ผู้ผลิต</th><th>ที่อยู่</th><th>ประเภท</th><th>จำนวนที่เปลี่ยน</th><th>พนักงาน</th><th>หมายเหตุ</th></tr>
                         </thead>
                         <tbody>
                             {filtered.map(m => {
-                                const p = products.find(x => x.id === m.product_id);
-                                const l = locations.find(x => x.id === m.location_id);
+                                const p = m.product;
+                                const l = m.location;
                                 const isOut = parseFloat(m.quantity_change) < 0;
                                 return (
                                     <tr key={m.id}>
                                         <td>{new Date(m.created_at).toLocaleString('th-TH')}</td>
                                         <td>{p ? p.product_code + ' - ' + p.name : '-'}</td>
+                                        <td>{p?.company || '-'}</td>
                                         <td>{l ? l.name : '-'}</td>
                                         <td><span className={'badge ' + (m.movement_type === 'adjustment' ? 'badge-adj' : (isOut ? 'badge-out' : 'badge-in'))}>{MOVEMENT_LABELS[m.movement_type] || m.movement_type}</span></td>
                                         <td style={{color: isOut ? '#721c24' : '#155724', fontWeight: 'bold'}}>{isOut ? '' : '+'}{m.quantity_change}</td>
@@ -2215,6 +2339,7 @@
                         </tbody>
                     </table>
                     {filtered.length === 0 && <div style={{color: '#999', padding: '20px', textAlign: 'center'}}>ไม่มีรายการ</div>}
+                    <div style={{color: 'var(--text-muted)', fontSize: '12px', marginTop: '10px'}}>แสดงรายการล่าสุด {movements.length} รายการ (ค้นหา/กรองภายในชุดนี้)</div>
                 </div>
             );
         }
@@ -2664,7 +2789,7 @@
             const [groupFilter, setGroupFilter] = useState('');
             const [expanded, setExpanded] = useState({});
 
-            const eligible = products.filter(p => p.active_ingredient || p.usage_info || p.restrictions || p.chemical_group);
+            const eligible = products.filter(p => p.active_ingredient || p.usage_info || p.restrictions || p.chemical_group || p.mechanism_of_action || p.applicable_crops);
             const q = search.trim();
             const filtered = eligible
                 .filter(p => !groupFilter || p.chemical_group === groupFilter)
@@ -2699,12 +2824,15 @@
                         <table>
                             <thead>
                                 <tr>
-                                    <th>สินค้า</th>
-                                    <th>แท็ก</th>
-                                    <th>ชื่อทางการ/สารเคมี</th>
-                                    <th>สรรพคุณ / ใช้รักษา-กำจัดอะไร</th>
-                                    <th>ข้อจำกัดการใช้</th>
-                                    <th>สถานที่จัดเก็บ</th>
+                                    <th>ชื่อสินค้า</th>
+                                    <th>รหัส</th>
+                                    <th>กลุ่มสาร</th>
+                                    <th>กลไกการออกฤทธิ์</th>
+                                    <th>ชื่อสามัญ</th>
+                                    <th>ประโยชน์</th>
+                                    <th>ในพื้นที่</th>
+                                    <th>ข้อควรระวัง</th>
+                                    <th>ที่อยู่จัดเก็บ</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -2713,10 +2841,12 @@
                                     const locs = locsFor(p.id);
                                     return (
                                     <tr key={p.id}>
-                                        <td><strong>{p.product_code}</strong><br />{p.name}{p.company ? <div style={{fontSize: '11px', color: 'var(--text-muted)'}}>{p.company}</div> : null}</td>
+                                        <td><strong>{p.name}</strong>{p.company ? <div style={{fontSize: '11px', color: 'var(--text-muted)'}}>{p.company}</div> : null}</td>
+                                        <td style={{fontSize: '12px'}}>{p.product_code}</td>
                                         <td>
                                             {g ? <span className="badge" style={{background: g.bg, color: g.color}}>{g.label}</span> : '-'}
                                         </td>
+                                        <td style={{maxWidth: '180px', fontSize: '13px'}}>{p.mechanism_of_action || '-'}</td>
                                         <td>
                                             {p.active_ingredient ? <span className="badge" style={{background: '#e1f0ff', color: '#0b5394'}}>🧪 {p.active_ingredient}</span> : '-'}
                                         </td>
@@ -2732,6 +2862,7 @@
                                                 )
                                             ) : '-'}
                                         </td>
+                                        <td style={{maxWidth: '180px', fontSize: '13px'}}>{p.applicable_crops || '-'}</td>
                                         <td style={{maxWidth: '220px'}}>
                                             {p.restrictions ? <span style={{color: '#c0392b', whiteSpace: 'pre-line'}}>⚠️ {p.restrictions}</span> : '-'}
                                         </td>
@@ -2827,7 +2958,7 @@
                 setCurrentStaff(null);
             };
 
-            const shared = { products, locations, stock, movements, lots, staff, suppliers, tradeNames, loadData, msg, msgType, flash, staffName: currentStaff.name, isAdmin: currentStaff.is_admin, receiveSeed, clearReceiveSeed: () => setReceiveSeed(null), goReceiveFromPo };
+            const shared = { products, locations, stock, movements, lots, staff, suppliers, tradeNames, loadData, msg, msgType, flash, staffName: currentStaff.name, isAdmin: currentStaff.is_admin, receiveSeed, clearReceiveSeed: () => setReceiveSeed(null), goReceiveFromPo, goToExpiry: () => selectTab('expiry') };
             const soonCount = lots.filter(l => l.expiry_date && daysUntil(l.expiry_date) <= 30).length;
 
             return (
