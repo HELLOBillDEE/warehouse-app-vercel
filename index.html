@@ -2886,6 +2886,33 @@
             return 0;
         };
 
+        // ประเภทแมลง/ศัตรูพืช — ดึงจากข้อความ "สรรพคุณ" และชื่อสินค้า (ไม่ได้แต่งข้อมูลเพิ่ม)
+        const PEST_DB = [
+            ['หนอน', ['หนอนกระทู้', 'หนอนใยผัก', 'หนอนเจาะ', 'หนอนกอ', 'หนอนห่อใบ', 'หนอนม้วนใบ', 'หนอนชอนใบ', 'หนอนผีเสื้อ', 'หนอนแมลงวัน', 'หนอนด้วง', 'หนอน']],
+            ['เพลี้ย', ['เพลี้ยอ่อน', 'เพลี้ยไฟ', 'เพลี้ยจักจั่น', 'เพลี้ยไก่แจ้', 'เพลี้ยแป้ง', 'เพลี้ยกระโดด', 'เพลี้ยหอย', 'เพลี้ย']],
+            ['ไร', ['ไรแดง', 'ไรขาว', 'ไรสนิม', 'ไรแมงมุม']],
+            ['แมลงปากดูด', ['แมลงปากดูด']],
+            ['แมลงปากกัด', ['แมลงปากกัด']],
+            ['ด้วง/แมลงปีกแข็ง', ['แมลงปีกแข็ง', 'ด้วง', 'มอด']],
+            ['แมลงวัน/แมลงหวี่/ทริปส์', ['แมลงหวี่ขาว', 'แมลงวันทอง', 'แมลงวันผลไม้', 'แมลงวัน', 'แมลงหวี่', 'ทริปส์']],
+            ['มวน/ตั๊กแตน', ['มวน', 'ตั๊กแตน', 'จิ้งหรีด']],
+            ['ปลวก/มด', ['ปลวก', 'มดแดง', 'มดคันไฟ']],
+            ['หนู/หอย', ['หนู', 'หอยเชอรี่', 'หอยทาก']]
+        ];
+        const pestsFor = (text) => {
+            const t = String(text || '').replace(/ขี้หนู|หนูคู่แมว|หนูแก้ว/g, '');
+            const cats = [], words = [];
+            PEST_DB.forEach(([cat, ws]) => {
+                const found = ws.filter(w => t.includes(w));
+                if (!found.length) return;
+                cats.push(cat);
+                // ถ้ามีคำเฉพาะแล้ว ไม่ต้องแสดงคำกว้าง (เช่น "หนอน", "เพลี้ย") ซ้ำ
+                const specific = found.filter(w => !ws.some(o => o !== w && o.length > w.length && o.includes(w) && found.includes(o)));
+                specific.forEach(w => { if (!words.includes(w)) words.push(w); });
+            });
+            return { cats, words };
+        };
+
         function MoaBadge({ m }) {
             const st = MOA_SYS_STYLE[m.sys];
             return <span className="badge" style={{background: st.bg, color: st.color, marginRight: '4px', display: 'inline-block'}} title={m.sys + ' ' + m.code + ' — ' + m.group + ': ' + m.moa}>{m.sys} {m.code}</span>;
@@ -2895,12 +2922,15 @@
             const [search, setSearch] = useState('');
             const [groupFilter, setGroupFilter] = useState('');
             const [moaFilter, setMoaFilter] = useState('');
+            const [pestFilter, setPestFilter] = useState('');
             const [grouped, setGrouped] = useState(true);
             const [expanded, setExpanded] = useState({});
 
             const eligible = products
                 .filter(p => p.active_ingredient || p.usage_info || p.restrictions || p.chemical_group || p.mechanism_of_action || p.applicable_crops)
-                .map(p => ({ ...p, _moa: moaFor(p.active_ingredient) }));
+                .map(p => ({ ...p, _moa: moaFor(p.active_ingredient), _pest: pestsFor((p.usage_info || '') + ' ' + (p.name || '')) }));
+            const pestCounts = {};
+            eligible.forEach(p => p._pest.cats.forEach(c => { pestCounts[c] = (pestCounts[c] || 0) + 1; }));
 
             // รายการรหัสที่มีอยู่จริงในข้อมูล สำหรับตัวกรอง
             const moaCounts = {};
@@ -2913,12 +2943,19 @@
             const filtered = eligible
                 .filter(p => !groupFilter || p.chemical_group === groupFilter)
                 .filter(p => !moaFilter || (moaFilter === 'none' ? p._moa.length === 0 : p._moa.some(m => moaKey(m) === moaFilter)))
+                .filter(p => !pestFilter || p._pest.cats.includes(pestFilter))
                 .filter(p =>
                     !q ||
                     p.name?.includes(q) ||
+                    p.company?.includes(q) ||
                     p.product_code?.includes(q.toUpperCase()) ||
-                    p.active_ingredient?.includes(q) ||
+                    p.active_ingredient?.toLowerCase().includes(q.toLowerCase()) ||
                     p.usage_info?.includes(q) ||
+                    p.mechanism_of_action?.includes(q) ||
+                    p.applicable_crops?.includes(q) ||
+                    p.restrictions?.includes(q) ||
+                    p._pest.cats.some(c => c.includes(q)) ||
+                    p._pest.words.some(w => w.includes(q)) ||
                     p._moa.some(m => (m.sys + m.code).toLowerCase() === qLower || m.code.toLowerCase() === qLower || m.group.includes(q))
                 )
                 .sort((a, b) => (a.chemical_group || 'zzz').localeCompare(b.chemical_group || 'zzz'));
@@ -2973,6 +3010,10 @@
                             ))}
                             <option value="none">ยังไม่มีรหัสกลุ่ม ({noMoaCount})</option>
                         </select>
+                        <select value={pestFilter} onChange={(e) => setPestFilter(e.target.value)}>
+                            <option value="">ทุกประเภทแมลง/ศัตรูพืช</option>
+                            {PEST_DB.filter(([c]) => pestCounts[c]).map(([c]) => (<option key={c} value={c}>{c} ({pestCounts[c]})</option>))}
+                        </select>
                     </div>
                     <label style={{display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px', marginBottom: '14px', cursor: 'pointer'}}>
                         <input type="checkbox" checked={grouped} onChange={(e) => setGrouped(e.target.checked)} style={{width: 'auto'}} />
@@ -2989,6 +3030,7 @@
                                     <th>กลไกการออกฤทธิ์</th>
                                     <th>ชื่อสามัญ</th>
                                     <th>ประโยชน์</th>
+                                    <th>แมลง/ศัตรูพืชเป้าหมาย</th>
                                     <th>ในพื้นที่</th>
                                     <th>ข้อควรระวัง</th>
                                     <th>ที่อยู่จัดเก็บ</th>
@@ -2999,7 +3041,7 @@
                                 <React.Fragment key={sec.key}>
                                 {!sec.flat && (
                                     <tr>
-                                        <td colSpan="10" style={{background: sec.m ? MOA_SYS_STYLE[sec.m.sys].bg : 'var(--border)', fontWeight: 700, color: sec.m ? MOA_SYS_STYLE[sec.m.sys].color : 'var(--text)'}}>
+                                        <td colSpan="11" style={{background: sec.m ? MOA_SYS_STYLE[sec.m.sys].bg : 'var(--border)', fontWeight: 700, color: sec.m ? MOA_SYS_STYLE[sec.m.sys].color : 'var(--text)'}}>
                                             {sec.m ? (sec.m.sys + ' กลุ่ม ' + sec.m.code + ' — ' + sec.m.group) : 'ยังไม่มีรหัสกลุ่ม (ชื่อทางการไม่ตรงกับฐานข้อมูล IRAC/FRAC/HRAC)'}
                                             <span style={{fontWeight: 400, marginLeft: '8px', fontSize: '12px'}}>{sec.m ? sec.m.moa + ' · ' : ''}{sec.rows.length} รายการ</span>
                                         </td>
@@ -3033,6 +3075,9 @@
                                                     </span>
                                                 )
                                             ) : '-'}
+                                        </td>
+                                        <td style={{maxWidth: '200px'}}>
+                                            {p._pest.words.length ? p._pest.words.map(w => (<span key={w} className="badge" style={{background: '#fff4e5', color: '#9a5b00', marginRight: '4px', marginBottom: '3px', display: 'inline-block', cursor: 'pointer'}} title="กดเพื่อค้นหาสินค้าที่ใช้กับศัตรูพืชชนิดนี้" onClick={() => setSearch(w)}>🐛 {w}</span>)) : <span style={{color: 'var(--text-muted)'}}>-</span>}
                                         </td>
                                         <td style={{maxWidth: '180px', fontSize: '13px'}}>{p.applicable_crops || '-'}</td>
                                         <td style={{maxWidth: '220px'}}>
