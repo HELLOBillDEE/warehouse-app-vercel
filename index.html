@@ -2913,6 +2913,27 @@
             return { cats, words };
         };
 
+        // ข้อควรระวังด้านพื้นที่/พืช ตามกลุ่มสาร (ข้อมูลทั่วไปของกลุ่มสาร ไม่ใช่ข้อกำหนดตามฉลาก — ต้องตรวจฉลากสินค้าเสมอ)
+        const ECO_FLAGS = {
+            bee:   { label: '🐝 พิษต่อผึ้ง', text: 'เป็นพิษต่อผึ้ง — งดพ่นช่วงพืชออกดอก/ใกล้รังผึ้ง', bg: '#fef3c7', color: '#92400e' },
+            water: { label: '🐟 พิษต่อปลา/สัตว์น้ำ', text: 'เป็นพิษต่อปลา/สัตว์น้ำ — ห้ามใช้ใกล้บ่อปลา แหล่งน้ำ นาที่เลี้ยงปลา/กุ้ง และห้ามล้างอุปกรณ์ลงแหล่งน้ำ', bg: '#dbeafe', color: '#1e40af' },
+            drift: { label: '🌿 ระวังละอองฟุ้ง/พืชอ่อนไหว', text: 'ระวังละอองฟุ้งไปโดนพืชอื่น — ห้ามพ่นใกล้พืชที่ไวต่อสารกลุ่มนี้ (เช่น พืชใบกว้าง/พืชผัก)', bg: '#dcfce7', color: '#166534' },
+            burn:  { label: '🌿 อาจไหม้พืช', text: 'พืชตระกูลแตงและพืชอ่อนไวอาจไหม้ — ไม่พ่นช่วงแดดจัด/อุณหภูมิสูง และไม่ผสมกับน้ำมัน', bg: '#dcfce7', color: '#166534' }
+        };
+        const ECO_BY_CODE = {
+            'IRAC 1A': ['bee', 'water'], 'IRAC 1B': ['bee', 'water'], 'IRAC 2B': ['bee', 'water'], 'IRAC 3A': ['bee', 'water'],
+            'IRAC 4A': ['bee', 'water'], 'IRAC 4C': ['bee'], 'IRAC 4D': ['bee'], 'IRAC 5': ['bee', 'water'], 'IRAC 6': ['bee', 'water'],
+            'IRAC 13': ['bee', 'water'], 'IRAC 14': ['water'], 'IRAC 15': ['water'], 'IRAC 21A': ['bee', 'water'], 'IRAC 22A': ['bee', 'water'], 'IRAC 28': ['water'],
+            'FRAC 3': ['water'], 'FRAC 11': ['water'], 'FRAC 29': ['water'], 'FRAC M01': ['water'], 'FRAC M03': ['water'], 'FRAC M04': ['water'], 'FRAC M05': ['water'],
+            'FRAC M02': ['burn'],
+            'HRAC 2': ['drift'], 'HRAC 4': ['drift'], 'HRAC 9': ['drift'], 'HRAC 10': ['drift'], 'HRAC 14': ['water'], 'HRAC 15': ['water'], 'HRAC 22': ['drift', 'water']
+        };
+        const ecoFor = (moaList) => {
+            const out = [];
+            moaList.forEach(m => (ECO_BY_CODE[m.sys + ' ' + m.code] || []).forEach(f => { if (!out.includes(f)) out.push(f); }));
+            return out;
+        };
+
         function MoaBadge({ m }) {
             const st = MOA_SYS_STYLE[m.sys];
             return <span className="badge" style={{background: st.bg, color: st.color, marginRight: '4px', display: 'inline-block'}} title={m.sys + ' ' + m.code + ' — ' + m.group + ': ' + m.moa}>{m.sys} {m.code}</span>;
@@ -2923,12 +2944,13 @@
             const [groupFilter, setGroupFilter] = useState('');
             const [moaFilter, setMoaFilter] = useState('');
             const [pestFilter, setPestFilter] = useState('');
+            const [ecoFilter, setEcoFilter] = useState('');
             const [grouped, setGrouped] = useState(true);
             const [expanded, setExpanded] = useState({});
 
             const eligible = products
                 .filter(p => p.active_ingredient || p.usage_info || p.restrictions || p.chemical_group || p.mechanism_of_action || p.applicable_crops)
-                .map(p => ({ ...p, _moa: moaFor(p.active_ingredient), _pest: pestsFor((p.usage_info || '') + ' ' + (p.name || '')) }));
+                .map(p => { const _moa = moaFor(p.active_ingredient); return { ...p, _moa, _eco: ecoFor(_moa), _pest: pestsFor((p.usage_info || '') + ' ' + (p.name || '')) }; });
             const pestCounts = {};
             eligible.forEach(p => p._pest.cats.forEach(c => { pestCounts[c] = (pestCounts[c] || 0) + 1; }));
 
@@ -2944,6 +2966,7 @@
                 .filter(p => !groupFilter || p.chemical_group === groupFilter)
                 .filter(p => !moaFilter || (moaFilter === 'none' ? p._moa.length === 0 : p._moa.some(m => moaKey(m) === moaFilter)))
                 .filter(p => !pestFilter || p._pest.cats.includes(pestFilter))
+                .filter(p => !ecoFilter || p._eco.includes(ecoFilter))
                 .filter(p =>
                     !q ||
                     p.name?.includes(q) ||
@@ -2954,6 +2977,7 @@
                     p.mechanism_of_action?.includes(q) ||
                     p.applicable_crops?.includes(q) ||
                     p.restrictions?.includes(q) ||
+                    p._eco.some(f => ECO_FLAGS[f].text.includes(q) || ECO_FLAGS[f].label.includes(q)) ||
                     p._pest.cats.some(c => c.includes(q)) ||
                     p._pest.words.some(w => w.includes(q)) ||
                     p._moa.some(m => (m.sys + m.code).toLowerCase() === qLower || m.code.toLowerCase() === qLower || m.group.includes(q))
@@ -3013,6 +3037,10 @@
                         <select value={pestFilter} onChange={(e) => setPestFilter(e.target.value)}>
                             <option value="">ทุกประเภทแมลง/ศัตรูพืช</option>
                             {PEST_DB.filter(([c]) => pestCounts[c]).map(([c]) => (<option key={c} value={c}>{c} ({pestCounts[c]})</option>))}
+                        </select>
+                        <select value={ecoFilter} onChange={(e) => setEcoFilter(e.target.value)}>
+                            <option value="">ทุกข้อควรระวัง (ผึ้ง/สัตว์น้ำ/พืช)</option>
+                            {Object.entries(ECO_FLAGS).map(([k, f]) => (<option key={k} value={k}>{f.label} ({eligible.filter(p => p._eco.includes(k)).length})</option>))}
                         </select>
                     </div>
                     <label style={{display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px', marginBottom: '14px', cursor: 'pointer'}}>
@@ -3081,7 +3109,12 @@
                                         </td>
                                         <td style={{maxWidth: '180px', fontSize: '13px'}}>{p.applicable_crops || '-'}</td>
                                         <td style={{maxWidth: '220px'}}>
-                                            {p.restrictions ? <span style={{color: '#c0392b', whiteSpace: 'pre-line'}}>⚠️ {p.restrictions}</span> : '-'}
+                                            {p.restrictions ? <span style={{color: '#c0392b', whiteSpace: 'pre-line'}}>⚠️ {p.restrictions}</span> : (p._eco.length ? null : '-')}
+                                            {p._eco.length > 0 && (
+                                                <div style={{marginTop: p.restrictions ? '6px' : 0}}>
+                                                    {p._eco.map(f => (<div key={f} style={{background: ECO_FLAGS[f].bg, color: ECO_FLAGS[f].color, borderRadius: '8px', padding: '3px 8px', fontSize: '11.5px', marginBottom: '3px'}} title="ข้อมูลทั่วไปตามกลุ่มสาร ไม่ใช่ข้อกำหนดตามฉลาก — โปรดตรวจฉลากสินค้าก่อนใช้">{ECO_FLAGS[f].label}: {ECO_FLAGS[f].text.split(' — ')[1]}</div>))}
+                                                </div>
+                                            )}
                                         </td>
                                         <td style={{fontSize: '12px'}}>
                                             {locs.length > 0 ? locs.map(n => '📍 ' + n).join(', ') : <span style={{color: 'var(--text-muted)'}}>ยังไม่มีสต็อก</span>}
