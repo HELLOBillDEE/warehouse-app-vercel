@@ -2786,23 +2786,166 @@
             );
         }
 
+        // ฐานข้อมูลรหัสกลไกการออกฤทธิ์ (IRAC = สารกำจัดแมลง, FRAC = สารป้องกันกำจัดโรคพืช, HRAC = สารกำจัดวัชพืช)
+        // รูปแบบ: [ระบบ, รหัส, ชื่อกลุ่ม, กลไก, [ชื่อสาร ไทย/อังกฤษ ที่ใช้จับคู่กับ "ชื่อทางการ/สารเคมี"]]
+        // IRAC/FRAC อ้างอิงโปสเตอร์ ADAMA; HRAC อ้างอิงตารางมาตรฐานสากล (ไม่ได้อยู่ในโปสเตอร์) — ตรวจสอบก่อนใช้งานจริง
+        const MOA_DB = [
+            ['IRAC', '1A', 'คาร์บาเมต', 'ยับยั้งเอนไซม์อะซิทิลโคลีนเอสเทอเรส (AChE)', ['คาร์บาริล', 'carbaryl', 'เมโทมิล', 'methomyl', 'คาร์โบฟูราน', 'carbofuran', 'เบนฟูราคาร์บ', 'benfuracarb', 'ไทโอไดคาร์บ', 'thiodicarb', 'คาร์โบซัลแฟน', 'carbosulfan', 'โพรพ็อกเซอร์', 'propoxur', 'ฟีโนบูคาร์บ', 'fenobucarb', 'ไพริมิคาร์บ', 'pirimicarb', 'ไอโซโพรคาร์บ', 'isoprocarb', 'อัลดิคาร์บ', 'aldicarb']],
+            ['IRAC', '1B', 'ออร์กาโนฟอสเฟต', 'ยับยั้งเอนไซม์อะซิทิลโคลีนเอสเทอเรส (AChE)', ['คลอร์ไพริฟอส', 'chlorpyrifos', 'โพรฟีโนฟอส', 'profenofos', 'ไดคลอร์วอส', 'dichlorvos', 'มาลาไทออน', 'malathion', 'ไดเมทโธเอต', 'dimethoate', 'โอเมโทเอต', 'omethoate', 'เมทามิโดฟอส', 'methamidophos', 'โมโนโครโตฟอส', 'monocrotophos', 'ไตรอะโซฟอส', 'triazophos', 'ไดอะซินอน', 'diazinon', 'อะซีเฟต', 'acephate', 'เฟนิโตรไทออน', 'เฟนิโตรโทออน', 'fenitrothion', 'ควินาลฟอส', 'quinalphos', 'ไตรคลอร์ฟอน', 'trichlorfon', 'เฟนไทออน', 'fenthion', 'เฟนโธเอต', 'phenthoate', 'เทมีฟอส', 'temephos', 'ฟอสาโลน', 'phosalone']],
+            ['IRAC', '2B', 'ฟีนิลไพราโซล (ฟิโพรล)', 'ปิดกั้นช่องคลอไรด์ GABA-gated', ['ฟิโพรนิล', 'ฟิโฟรนิล', 'fipronil', 'อีทิโพรล', 'ethiprole']],
+            ['IRAC', '3A', 'ไพรีทรอยด์', 'ปรับการทำงานช่องโซเดียม (sodium channel modulators)', ['ไซเพอร์เมทริน', 'cypermethrin', 'ไซฮาโลทริน', 'cyhalothrin', 'เดลทาเมทริน', 'deltamethrin', 'ไบเฟนทริน', 'bifenthrin', 'เพอร์เมทริน', 'permethrin', 'เฟนโพรพาทริน', 'fenpropathrin', 'เฟนวาลีเรต', 'fenvalerate', 'ไซฟลูทริน', 'cyfluthrin', 'อีโทเฟนพรอกซ์', 'etofenprox', 'ฟลูวาลิเนต', 'fluvalinate', 'เอสเฟนวาลีเรต', 'esfenvalerate']],
+            ['IRAC', '4A', 'นีโอนิโคตินอยด์', 'กระตุ้นตัวรับ nAChR (ตัวรับอะซิทิลโคลีน)', ['อิมิดาโคลพริด', 'อิมิดาโคลพริค', 'imidacloprid', 'ไทอะมีทอกแซม', 'thiamethoxam', 'โคลไทอะนิดิน', 'clothianidin', 'อะซีทามิพริด', 'อะซีทรามิพริด', 'acetamiprid', 'ไดโนทีฟูแลน', 'dinotefuran', 'ไทอะโคลพริด', 'thiacloprid', 'ไนเทนไพแรม', 'nitenpyram']],
+            ['IRAC', '4C', 'ซัลฟอกซาฟลอร์', 'กระตุ้นตัวรับ nAChR', ['ซัลฟอกซาฟลอร์', 'sulfoxaflor']],
+            ['IRAC', '4D', 'ฟลูไพราดิฟูโรน', 'กระตุ้นตัวรับ nAChR', ['ฟลูไพราดิฟูโรน', 'flupyradifurone']],
+            ['IRAC', '5', 'สไปโนซิน', 'กระตุ้นตัวรับ nAChR (ตำแหน่งอื่น)', ['สไปโนแซด', 'spinosad', 'สไปนีโทแรม', 'spinetoram']],
+            ['IRAC', '6', 'อะเวอร์เมกติน/มิลเบมัยซิน', 'กระตุ้นช่องคลอไรด์ GluCl', ['อะบาเมกติน', 'abamectin', 'อีมาเมกติน', 'อีมาเมกติโซเอต', 'emamectin', 'มิลเบมัยซิน', 'milbemectin']],
+            ['IRAC', '9B', 'ไพเมโทรซีน', 'ยับยั้งอวัยวะรับความรู้สึกสายสัมผัส (chordotonal)', ['ไพเมโทรซีน', 'pymetrozine']],
+            ['IRAC', '10', 'สารยับยั้งการเจริญเติบโตของไร', 'ยับยั้งการเจริญเติบโต (CHS1/ไรทุกระยะ)', ['เฮกซีไทอะซอกซ์', 'hexythiazox', 'โคลเฟนเทซีน', 'clofentezine', 'อีทอกซาโซล', 'etoxazole']],
+            ['IRAC', '12A', 'ไดอะเฟนไทยูรอน', 'ยับยั้ง ATP synthase', ['ไดอะเฟนไทยูรอน', 'diafenthiuron']],
+            ['IRAC', '12C', 'โพรพาร์ไกต์', 'ยับยั้ง ATP synthase', ['โพรพาร์ไกต์', 'propargite']],
+            ['IRAC', '13', 'คลอร์เฟนาเพอร์', 'แยกออกซิเดทีฟฟอสฟอริเลชัน (uncoupler)', ['คลอร์เฟนาเพอร์', 'คลอร์ฟินาเพอร์', 'chlorfenapyr']],
+            ['IRAC', '14', 'เนไรสท็อกซิน', 'อุดช่อง nAChR', ['คาร์แทป', 'cartap', 'ไทโอไซแคม', 'thiocyclam', 'เบนซัลแทป', 'bensultap']],
+            ['IRAC', '15', 'เบนโซอิลยูเรีย', 'ยับยั้งการสังเคราะห์ไคติน', ['ลูเฟนนูรอน', 'lufenuron', 'โนวาลูรอน', 'novaluron', 'ไดฟลูเบนซูรอน', 'diflubenzuron', 'คลอฟลูอะซูรอน', 'chlorfluazuron', 'ฟลูเฟนอกซูรอน', 'flufenoxuron', 'เฮกซะฟลูมูรอน', 'hexaflumuron', 'เทฟลูเบนซูรอน', 'teflubenzuron', 'ไตรฟลูมูรอน', 'triflumuron']],
+            ['IRAC', '16', 'บูโพรเฟซิน', 'ยับยั้งการสังเคราะห์ไคติน (ชนิด 1)', ['บูโพรเฟซิน', 'buprofezin']],
+            ['IRAC', '17', 'ไซโรมาซีน', 'รบกวนการลอกคราบ', ['ไซโรมาซีน', 'cyromazine']],
+            ['IRAC', '18', 'ไดอะซิลไฮดราซีน', 'กระตุ้นตัวรับฮอร์โมนลอกคราบ (ecdysone agonist)', ['เมทอกซีฟีโนไซด์', 'methoxyfenozide', 'เทบูฟีโนไซด์', 'tebufenozide', 'โครมาฟีโนไซด์', 'chromafenozide', 'ฮาโลฟีโนไซด์', 'halofenozide']],
+            ['IRAC', '19', 'อะมิทราซ', 'กระตุ้นตัวรับออกโทพามีน', ['อะมิทราซ', 'amitraz']],
+            ['IRAC', '20D', 'ไบเฟนาเซต', 'ยับยั้งการขนส่งอิเล็กตรอน complex III', ['ไบเฟนาเซต', 'bifenazate']],
+            ['IRAC', '21A', 'METI (ยับยั้ง complex I)', 'ยับยั้งการขนส่งอิเล็กตรอน complex I', ['ไพริดาเบน', 'pyridaben', 'เฟนไพรอกซิเมต', 'fenpyroximate', 'เทบูเฟนไพแรด', 'tebufenpyrad', 'โทลเฟนไพแรด', 'tolfenpyrad']],
+            ['IRAC', '22A', 'อินดอกซาคาร์บ', 'ปิดกั้นช่องโซเดียม', ['อินดอกซาคาร์บ', 'indoxacarb']],
+            ['IRAC', '23', 'อนุพันธ์กรดเตตรอนิก/เตตรามิก', 'ยับยั้ง acetyl-CoA carboxylase', ['สไปโรไดโคลเฟน', 'spirodiclofen', 'สไปโรเมซิเฟน', 'spiromesifen', 'สไปโรเตตระแมต', 'spirotetramat']],
+            ['IRAC', '24A', 'ฟอสไฟด์', 'ยับยั้งการขนส่งอิเล็กตรอน complex IV', ['ซิงค์ฟอสไฟด์', 'zincphosphide', 'อะลูมิเนียมฟอสไฟด์', 'อลูมิเนียมฟอสไฟด์', 'aluminiumphosphide', 'aluminumphosphide', 'แคลเซียมฟอสไฟด์', 'ฟอสฟีน', 'phosphine']],
+            ['IRAC', '28', 'ไดอะไมด์', 'กระตุ้นตัวรับไรยาโนดีน (RyR)', ['คลอแรนทรานิลิโพรล', 'chlorantraniliprole', 'ฟลูเบนไดอะไมด์', 'flubendiamide', 'ไซแอนทรานิลิโพรล', 'cyantraniliprole', 'เตตระนิลิโพรล', 'tetraniliprole']],
+            ['IRAC', '29', 'ฟลอนิคามิด', 'ยับยั้งอวัยวะรับความรู้สึกสายสัมผัส (chordotonal)', ['ฟลอนิคามิด', 'ฟลอนิคามิค', 'flonicamid']],
+
+            ['FRAC', '1', 'เบนซิมิดาโซล/ไทโอฟาเนต', 'ขัดขวาง β-tubulin (การแบ่งเซลล์)', ['คาร์เบนดาซิม', 'carbendazim', 'ไทโอฟาเนต', 'thiophanate', 'เบโนมิล', 'benomyl']],
+            ['FRAC', '2', 'ไดคาร์บอกซิไมด์', 'ส่งสัญญาณออสโมติก (MAP kinase)', ['อิโพรไดโอน', 'iprodione', 'โพรไซมิโดน', 'procymidone', 'วินคลอโซลิน', 'vinclozolin']],
+            ['FRAC', '3', 'DMI (อะโซล)', 'ยับยั้งการสร้างสเตอรอล (C14-demethylase)', ['ไดฟีโนโคนาโซล', 'difenoconazole', 'โพรพิโคนาโซล', 'propiconazole', 'เทบูโคนาโซล', 'tebuconazole', 'เฮกซะโคนาโซล', 'hexaconazole', 'โพรคลอราซ', 'prochloraz', 'อีพอกซิโคนาโซล', 'epoxiconazole', 'ฟลูไตรอะฟอล', 'flutriafol', 'ไตรฟอรีน', 'triforine', 'ไมโคลบิวทานิล', 'myclobutanil', 'เพนโคนาโซล', 'penconazole', 'ไซโพรโคนาโซล', 'cyproconazole', 'อิมิเบนโคนาโซล', 'imibenconazole', 'ไตรอะดิเมฟอน', 'triadimefon', 'ไตรอะดิเมนอล', 'triadimenol']],
+            ['FRAC', '4', 'ฟีนิลเอไมด์ (PA)', 'ยับยั้งการสังเคราะห์ RNA (RNA polymerase I)', ['เมทาแลกซิล', 'metalaxyl', 'เมฟีโนแซม', 'mefenoxam', 'ออกซาดิซิล', 'oxadixyl']],
+            ['FRAC', '6', 'ไอโซโพรไทโอเลน', 'ยับยั้งการสังเคราะห์ฟอสโฟลิพิด', ['ไอโซโพรไทโอเลน', 'isoprothiolane']],
+            ['FRAC', '7', 'SDHI', 'ยับยั้งการหายใจ (complex II: SDH)', ['โบสคาลิด', 'boscalid', 'ฟลูโอไพแรม', 'fluopyram', 'เพนไทโอไพราด', 'penthiopyrad', 'ฟลูโทลานิล', 'flutolanil', 'คาร์บอกซิน', 'carboxin', 'ไอโซไพราซัม', 'isopyrazam']],
+            ['FRAC', '9', 'อะนิลิโนไพริมิดีน', 'ยับยั้งการสังเคราะห์เมไทโอนีน', ['ไซโพรไดนิล', 'cyprodinil', 'ไพริเมทานิล', 'pyrimethanil']],
+            ['FRAC', '11', 'QoI (สโตรบิลูริน)', 'ยับยั้งการหายใจ (complex III: Qo site)', ['อะซอกซีสโตรบิน', 'azoxystrobin', 'ไพราโคลสโตรบิน', 'pyraclostrobin', 'ไตรฟลอกซีสโตรบิน', 'trifloxystrobin', 'เครสออกซิมเมทิล', 'kresoxim', 'พิคอกซีสโตรบิน', 'picoxystrobin', 'เฟนามิโดน', 'fenamidone']],
+            ['FRAC', '12', 'ฟีนิลไพร์โรล', 'ส่งสัญญาณออสโมติก (MAP/histidine kinase)', ['ฟลูดิออกโซนิล', 'fludioxonil']],
+            ['FRAC', '14', 'ไฮโดรคาร์บอนอะโรมาติก', 'รบกวนไขมัน/เยื่อหุ้มเซลล์', ['โทลโคฟอส', 'tolclofos', 'เอทริไดอะโซล', 'etridiazole']],
+            ['FRAC', '16.1', 'ยับยั้งการสังเคราะห์เมลานิน (MBI-R)', 'ยับยั้งเมลานินที่ผนังเซลล์', ['ไตรไซคลาโซล', 'tricyclazole']],
+            ['FRAC', '17', 'ไฮดรอกซีอะนิไลด์', 'ยับยั้งการสังเคราะห์สเตอรอล (KRI)', ['เฟนเฮกซาไมด์', 'fenhexamid', 'เฟนไพราซามีน', 'fenpyrazamine']],
+            ['FRAC', '20', 'เฟนิลยูเรีย', 'ขัดขวางโครงร่างเซลล์', ['เพนไซคูรอน', 'pencycuron']],
+            ['FRAC', '21', 'QiI', 'ยับยั้งการหายใจ (complex III: Qi site)', ['ไซอะโซฟามิด', 'cyazofamid']],
+            ['FRAC', '22', 'ไทอะโซลคาร์บอกซาไมด์', 'ขัดขวาง β-tubulin', ['อีทาบอกแซม', 'ethaboxam']],
+            ['FRAC', '24', 'ปฏิชีวนะ (คาซูกาไมซิน)', 'ยับยั้งการสังเคราะห์โปรตีน', ['คาซูกาไมซิน', 'kasugamycin']],
+            ['FRAC', '27', 'ไซยาโนอะซีทาไมด์-ออกซิม', 'ไม่ทราบกลไกแน่ชัด', ['ไซม็อกซานิล', 'cymoxanil']],
+            ['FRAC', '28', 'คาร์บาเมต (โพรพาโมคาร์บ)', 'ยับยั้งการสังเคราะห์ไขมันและเยื่อหุ้มเซลล์', ['โพรพาโมคาร์บ', 'propamocarb']],
+            ['FRAC', '29', 'ฟลูอะซินัม', 'แยกออกซิเดทีฟฟอสฟอริเลชัน (uncoupler)', ['ฟลูอะซินัม', 'fluazinam']],
+            ['FRAC', '40', 'CAA', 'ยับยั้งการสังเคราะห์ผนังเซลล์', ['ไดเมโทมอร์ฟ', 'dimethomorph', 'แมนดิโพรพามิด', 'mandipropamid']],
+            ['FRAC', 'M01', 'ทองแดง', 'ออกฤทธิ์หลายตำแหน่ง (multi-site)', ['คอปเปอร์', 'copper', 'ทองแดง', 'คิวพรัส', 'ไฮดรอกไซด์ทองแดง']],
+            ['FRAC', 'M02', 'กำมะถัน', 'ออกฤทธิ์หลายตำแหน่ง (multi-site)', ['ซัลเฟอร์', 'sulfur', 'sulphur', 'กำมะถัน']],
+            ['FRAC', 'M03', 'ไดไทโอคาร์บาเมต', 'ออกฤทธิ์หลายตำแหน่ง (multi-site)', ['แมนโคเซบ', 'mancozeb', 'ไมโคแซบ', 'แมเนบ', 'maneb', 'โพรพิเนบ', 'propineb', 'ไทแรม', 'thiram', 'ไซเนบ', 'zineb', 'เมทิแรม', 'metiram', 'ซิแรม', 'ziram']],
+            ['FRAC', 'M04', 'พทาลิไมด์', 'ออกฤทธิ์หลายตำแหน่ง (multi-site)', ['แคปแทน', 'captan', 'โฟลเพท', 'folpet']],
+            ['FRAC', 'M05', 'คลอโรไนไตรล์', 'ออกฤทธิ์หลายตำแหน่ง (multi-site)', ['คลอโรทาโลนิล', 'chlorothalonil']],
+            ['FRAC', 'M09', 'ควิโนน', 'ออกฤทธิ์หลายตำแหน่ง (multi-site)', ['ไดไทอานอน', 'dithianon']],
+            ['FRAC', 'P07', 'ฟอสโฟเนต', 'กระตุ้นภูมิต้านทานพืช', ['โฟเซทิล', 'fosetyl', 'ฟอสโฟเนต', 'phosphonate']],
+            ['FRAC', 'U12', 'โดดีน', 'ไม่ทราบกลไกแน่ชัด', ['โดดีน', 'dodine']],
+
+            ['HRAC', '1', 'ยับยั้ง ACCase', 'ยับยั้งการสังเคราะห์ไขมัน (ACCase)', ['ควิซาโลฟอป', 'quizalofop', 'ฟลูอะซิฟอป', 'fluazifop', 'เฮลอกซีฟอป', 'haloxyfop', 'ไซฮาโลฟอป', 'cyhalofop', 'เซทอกซิดิม', 'sethoxydim', 'คลีโทดิม', 'clethodim', 'เฟนอกซาโพรพ', 'fenoxaprop']],
+            ['HRAC', '2', 'ยับยั้ง ALS', 'ยับยั้งการสังเคราะห์กรดอะมิโนกิ่ง (ALS)', ['บิสไพริแบก', 'bispyribac', 'ฮาโลซัลฟูรอน', 'halosulfuron', 'เมทซัลฟูรอน', 'metsulfuron', 'ไพราโซซัลฟูรอน', 'pyrazosulfuron', 'เบนซัลฟูรอน', 'bensulfuron', 'อิมาซาพิร', 'imazapyr', 'อิมาซาเพอร์', 'imazapic']],
+            ['HRAC', '3', 'ยับยั้งไมโครทูบูล', 'ขัดขวางการแบ่งเซลล์ (microtubule)', ['เพนดิเมทาลิน', 'pendimethalin', 'ไตรฟลูราลิน', 'trifluralin']],
+            ['HRAC', '4', 'ออกซินสังเคราะห์', 'เลียนแบบฮอร์โมนออกซิน', ['2,4-ดี', '2,4-d', '24ดี', 'ไตรโคลเพอร์', 'triclopyr', 'ฟลูรอกซิเพอร์', 'fluroxypyr', 'ไดแคมบา', 'dicamba', 'พิโคลแรม', 'picloram', 'ควินคลอแรค', 'quinclorac']],
+            ['HRAC', '5', 'ยับยั้งการสังเคราะห์แสง PSII (ไตรอะซีน)', 'ยับยั้งการสังเคราะห์แสง PS II', ['อะทราซีน', 'atrazine', 'อามีทรีน', 'ametryn', 'ซิมาซีน', 'simazine', 'เฮกซะซิโนน', 'hexazinone', 'เมทริบูซิน', 'metribuzin', 'พรอมีทรีน', 'prometryn']],
+            ['HRAC', '6', 'ยับยั้งการสังเคราะห์แสง PSII (ไนไตรล์/เบนโซไทอะไดอะซิโนน)', 'ยับยั้งการสังเคราะห์แสง PS II', ['เบนทาโซน', 'bentazone', 'bentazon']],
+            ['HRAC', '7', 'ยับยั้งการสังเคราะห์แสง PSII (ยูเรีย/อะไมด์)', 'ยับยั้งการสังเคราะห์แสง PS II', ['ไดยูรอน', 'diuron', 'โพรพานิล', 'propanil', 'ลินูรอน', 'linuron']],
+            ['HRAC', '8', 'ไทโอคาร์บาเมต', 'ยับยั้งการสังเคราะห์ไขมัน', ['ไทโอเบนคาร์บ', 'thiobencarb']],
+            ['HRAC', '9', 'ไกลโฟเซต', 'ยับยั้ง EPSP synthase', ['ไกลโฟเซต', 'glyphosate']],
+            ['HRAC', '10', 'กลูโฟซิเนต', 'ยับยั้ง glutamine synthetase', ['กลูโฟซิเนต', 'glufosinate']],
+            ['HRAC', '14', 'ยับยั้ง PPO', 'ยับยั้งเอนไซม์ protoporphyrinogen oxidase', ['ออกซาไดอะซอน', 'oxadiazon', 'อ๊อกซีฟลูออร์เฟน', 'ออกซีฟลูออร์เฟน', 'oxyfluorfen', 'ฟลูมิออกซาซิน', 'flumioxazin']],
+            ['HRAC', '15', 'ยับยั้งการสังเคราะห์กรดไขมันสายยาว (VLCFA)', 'ยับยั้ง VLCFA', ['อะซีโทคลอร์', 'acetochlor', 'บิวทาคลอร์', 'butachlor', 'ไพรทิลาคลอร์', 'pretilachlor', 'อะลาคลอร์', 'alachlor', 'เมโทลาคลอร์', 'metolachlor']],
+            ['HRAC', '22', 'PSI (ไบไพริดิเลียม)', 'ดึงอิเล็กตรอนจาก PS I', ['ไดควอต', 'diquat', 'พาราควอต', 'paraquat']]
+        ];
+        const MOA_SYS_STYLE = {
+            IRAC: { bg: '#ede9fe', color: '#5b21b6', label: 'แมลง' },
+            FRAC: { bg: '#e0f2fe', color: '#075985', label: 'โรคพืช' },
+            HRAC: { bg: '#dcfce7', color: '#166534', label: 'วัชพืช' }
+        };
+        const moaNorm = (s) => String(s || '').toLowerCase().replace(/[\s\-_.,()/]+/g, '');
+        const MOA_INDEX = MOA_DB.map(([sys, code, group, moa, names]) => ({ sys, code, group, moa, names: names.map(moaNorm) }));
+        const moaFor = (activeIngredient) => {
+            const t = moaNorm(activeIngredient);
+            if (!t) return [];
+            return MOA_INDEX.filter(e => e.names.some(n => n && t.includes(n))).map(({ sys, code, group, moa }) => ({ sys, code, group, moa }));
+        };
+        const moaKey = (m) => m.sys + '|' + m.code;
+        const moaRank = (m) => {
+            const sysOrder = { IRAC: 0, FRAC: 1, HRAC: 2 }[m.sys];
+            const mm = String(m.code).match(/^([A-Z]*)(\d+(?:\.\d+)?)(.*)$/) || [];
+            const pre = { '': 0, M: 1, P: 2, U: 3 }[mm[1] || ''] ?? 4;
+            return [sysOrder, pre, parseFloat(mm[2] || 0), mm[3] || ''];
+        };
+        const moaCompare = (a, b) => {
+            const ra = moaRank(a), rb = moaRank(b);
+            for (let i = 0; i < ra.length; i++) { if (ra[i] < rb[i]) return -1; if (ra[i] > rb[i]) return 1; }
+            return 0;
+        };
+
+        function MoaBadge({ m }) {
+            const st = MOA_SYS_STYLE[m.sys];
+            return <span className="badge" style={{background: st.bg, color: st.color, marginRight: '4px', display: 'inline-block'}} title={m.sys + ' ' + m.code + ' — ' + m.group + ': ' + m.moa}>{m.sys} {m.code}</span>;
+        }
+
         function ChemicalCheck({ products, stock, locations }) {
             const [search, setSearch] = useState('');
             const [groupFilter, setGroupFilter] = useState('');
+            const [moaFilter, setMoaFilter] = useState('');
+            const [grouped, setGrouped] = useState(true);
             const [expanded, setExpanded] = useState({});
 
-            const eligible = products.filter(p => p.active_ingredient || p.usage_info || p.restrictions || p.chemical_group || p.mechanism_of_action || p.applicable_crops);
+            const eligible = products
+                .filter(p => p.active_ingredient || p.usage_info || p.restrictions || p.chemical_group || p.mechanism_of_action || p.applicable_crops)
+                .map(p => ({ ...p, _moa: moaFor(p.active_ingredient) }));
+
+            // รายการรหัสที่มีอยู่จริงในข้อมูล สำหรับตัวกรอง
+            const moaCounts = {};
+            eligible.forEach(p => p._moa.forEach(m => { const k = moaKey(m); moaCounts[k] = moaCounts[k] || { m, n: 0 }; moaCounts[k].n++; }));
+            const moaOptions = Object.values(moaCounts).sort((a, b) => moaCompare(a.m, b.m));
+            const noMoaCount = eligible.filter(p => p._moa.length === 0).length;
+
             const q = search.trim();
+            const qLower = q.toLowerCase().replace(/\s+/g, '');
             const filtered = eligible
                 .filter(p => !groupFilter || p.chemical_group === groupFilter)
+                .filter(p => !moaFilter || (moaFilter === 'none' ? p._moa.length === 0 : p._moa.some(m => moaKey(m) === moaFilter)))
                 .filter(p =>
                     !q ||
                     p.name?.includes(q) ||
                     p.product_code?.includes(q.toUpperCase()) ||
                     p.active_ingredient?.includes(q) ||
-                    p.usage_info?.includes(q)
+                    p.usage_info?.includes(q) ||
+                    p._moa.some(m => (m.sys + m.code).toLowerCase() === qLower || m.code.toLowerCase() === qLower || m.group.includes(q))
                 )
                 .sort((a, b) => (a.chemical_group || 'zzz').localeCompare(b.chemical_group || 'zzz'));
+
+            // จัดกลุ่มตามรหัส (สินค้าที่มีหลายรหัสจะอยู่ในหลายกลุ่ม)
+            const sections = [];
+            if (grouped) {
+                const map = {};
+                filtered.forEach(p => {
+                    const ms = p._moa.length ? p._moa : [null];
+                    ms.forEach(m => {
+                        const k = m ? moaKey(m) : 'none';
+                        if (!map[k]) { map[k] = { key: k, m, rows: [] }; sections.push(map[k]); }
+                        map[k].rows.push(p);
+                    });
+                });
+                sections.sort((a, b) => (a.m && b.m) ? moaCompare(a.m, b.m) : (a.m ? -1 : (b.m ? 1 : 0)));
+                // เมื่อเลือก/ค้นหาด้วยรหัสกลุ่ม ให้แสดงเฉพาะกลุ่มรหัสนั้น (ไม่แสดงกลุ่มอื่นของสินค้าผสม)
+                const isCodeMatch = (m) => m && ((m.sys + m.code).toLowerCase() === qLower || m.code.toLowerCase() === qLower);
+                if (moaFilter && moaFilter !== 'none') {
+                    for (let i = sections.length - 1; i >= 0; i--) if (sections[i].key !== moaFilter) sections.splice(i, 1);
+                } else if (q && sections.some(s => isCodeMatch(s.m))) {
+                    for (let i = sections.length - 1; i >= 0; i--) if (!isCodeMatch(sections[i].m)) sections.splice(i, 1);
+                }
+            } else {
+                sections.push({ key: 'all', m: null, rows: filtered, flat: true });
+            }
 
             const locsFor = (productId) => stock
                 .filter(s => s.product_id === productId && parseFloat(s.quantity) > 0)
@@ -2815,13 +2958,26 @@
                     <div style={{color: 'var(--text-muted)', fontSize: '13px', marginBottom: '14px'}}>
                         แสดงเฉพาะสินค้าที่มีข้อมูลสารเคมี/สรรพคุณ/ข้อจำกัดการใช้ — ใช้ค้นหายาที่ใช้สารตัวเดียวกันเพื่อหาสินค้าทดแทน
                     </div>
-                    <div className="grid-2" style={{marginBottom: '16px', maxWidth: '620px'}}>
-                        <input type="text" placeholder="ค้นหา (ชื่อ/รหัส/ชื่อทางการ/สรรพคุณ)..." value={search} onChange={(e) => setSearch(e.target.value)} />
+                    <div className="grid-3" style={{marginBottom: '10px', maxWidth: '900px'}}>
+                        <input type="text" placeholder="ค้นหา (ชื่อ/รหัส/ชื่อทางการ/สรรพคุณ/รหัสกลุ่ม เช่น 3A, 11)..." value={search} onChange={(e) => setSearch(e.target.value)} />
                         <select value={groupFilter} onChange={(e) => setGroupFilter(e.target.value)}>
                             <option value="">ทุกแท็ก</option>
                             {CHEMICAL_GROUPS.map(g => (<option key={g.value} value={g.value}>{g.label}</option>))}
                         </select>
+                        <select value={moaFilter} onChange={(e) => setMoaFilter(e.target.value)}>
+                            <option value="">ทุกรหัสกลุ่ม (IRAC/FRAC/HRAC)</option>
+                            {['IRAC', 'FRAC', 'HRAC'].map(sys => (
+                                <optgroup key={sys} label={sys + ' — ' + MOA_SYS_STYLE[sys].label}>
+                                    {moaOptions.filter(o => o.m.sys === sys).map(o => (<option key={moaKey(o.m)} value={moaKey(o.m)}>{sys} {o.m.code} · {o.m.group} ({o.n})</option>))}
+                                </optgroup>
+                            ))}
+                            <option value="none">ยังไม่มีรหัสกลุ่ม ({noMoaCount})</option>
+                        </select>
                     </div>
+                    <label style={{display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px', marginBottom: '14px', cursor: 'pointer'}}>
+                        <input type="checkbox" checked={grouped} onChange={(e) => setGrouped(e.target.checked)} style={{width: 'auto'}} />
+                        จัดกลุ่มตามรหัสกลไกการออกฤทธิ์ (สินค้าที่มีหลายสาร จะแสดงในทุกกลุ่มที่เกี่ยวข้อง)
+                    </label>
                     <div style={{overflowX: 'auto'}}>
                         <table>
                             <thead>
@@ -2829,6 +2985,7 @@
                                     <th>ชื่อสินค้า</th>
                                     <th>รหัส</th>
                                     <th>กลุ่มสาร</th>
+                                    <th>รหัสกลุ่ม (IRAC/FRAC/HRAC)</th>
                                     <th>กลไกการออกฤทธิ์</th>
                                     <th>ชื่อสามัญ</th>
                                     <th>ประโยชน์</th>
@@ -2838,17 +2995,30 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                {filtered.map(p => {
+                                {sections.map(sec => (
+                                <React.Fragment key={sec.key}>
+                                {!sec.flat && (
+                                    <tr>
+                                        <td colSpan="10" style={{background: sec.m ? MOA_SYS_STYLE[sec.m.sys].bg : 'var(--border)', fontWeight: 700, color: sec.m ? MOA_SYS_STYLE[sec.m.sys].color : 'var(--text)'}}>
+                                            {sec.m ? (sec.m.sys + ' กลุ่ม ' + sec.m.code + ' — ' + sec.m.group) : 'ยังไม่มีรหัสกลุ่ม (ชื่อทางการไม่ตรงกับฐานข้อมูล IRAC/FRAC/HRAC)'}
+                                            <span style={{fontWeight: 400, marginLeft: '8px', fontSize: '12px'}}>{sec.m ? sec.m.moa + ' · ' : ''}{sec.rows.length} รายการ</span>
+                                        </td>
+                                    </tr>
+                                )}
+                                {sec.rows.map(p => {
                                     const g = chemGroupInfo(p.chemical_group);
                                     const locs = locsFor(p.id);
                                     return (
-                                    <tr key={p.id}>
+                                    <tr key={sec.key + p.id}>
                                         <td><strong>{p.name}</strong>{p.company ? <div style={{fontSize: '11px', color: 'var(--text-muted)'}}>{p.company}</div> : null}</td>
                                         <td style={{fontSize: '12px'}}>{p.product_code}</td>
                                         <td>
                                             {g ? <span className="badge" style={{background: g.bg, color: g.color}}>{g.label}</span> : '-'}
                                         </td>
-                                        <td style={{maxWidth: '180px', fontSize: '13px'}}>{p.mechanism_of_action || '-'}</td>
+                                        <td>{p._moa.length ? p._moa.map(m => <MoaBadge key={moaKey(m)} m={m} />) : <span style={{color: 'var(--text-muted)'}}>-</span>}</td>
+                                        <td style={{maxWidth: '180px', fontSize: '13px'}}>
+                                            {p.mechanism_of_action || (p._moa.length ? <span style={{color: 'var(--text-muted)'}}>{p._moa.map(m => m.moa).join(' / ')}</span> : '-')}
+                                        </td>
                                         <td>
                                             {p.active_ingredient ? <span className="badge" style={{background: '#e1f0ff', color: '#0b5394'}}>🧪 {p.active_ingredient}</span> : '-'}
                                         </td>
@@ -2874,6 +3044,8 @@
                                     </tr>
                                     );
                                 })}
+                                </React.Fragment>
+                                ))}
                             </tbody>
                         </table>
                     </div>
