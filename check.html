@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ตรวจยา</title>
+    <meta name="robots" content="noindex,nofollow">
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #3B5EFB;
+            --primary-dark: #2C48DE;
+            --primary-light: #EEF1FF;
+            --bg: #F3F5FB;
+            --card: #FFFFFF;
+            --text: #1E2233;
+            --text-muted: #8A8FA3;
+            --border: #E7E9F3;
+            --success-bg: #E4F7EC;
+            --success-text: #1A8A4E;
+            --danger: #F04452;
+            --danger-bg: #FDECEE;
+            --danger-text: #D2313D;
+            --warn-bg: #FFF3D6;
+            --warn-text: #9A6A00;
+            --radius: 14px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Sarabun', 'Noto Sans Thai', sans-serif;
+            background: var(--bg);
+            padding: 28px 20px;
+            color: var(--text);
+        }
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            background: var(--card);
+            border-radius: 20px;
+            box-shadow: 0 1px 3px rgba(30, 34, 51, 0.04), 0 12px 32px -12px rgba(30, 34, 51, 0.10);
+            display: flex;
+            align-items: stretch;
+        }
+        .sidebar {
+            width: 236px;
+            flex-shrink: 0;
+            background: var(--bg);
+            padding: 24px 16px;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--border);
+            border-radius: 20px 0 0 20px;
+            position: sticky;
+            top: 0;
+            align-self: flex-start;
+            max-height: 100vh;
+            overflow-y: auto;
+        }
+        .main-content { flex: 1; min-width: 0; padding: 28px 32px; }
+        .app-header { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; padding: 0 6px; }
+        .app-header .logo-badge {
+            width: 40px; height: 40px; border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary), #6B8CFF);
+            display: flex; align-items: center; justify-content: center;
+            color: white; flex-shrink: 0;
+            box-shadow: 0 8px 16px -6px rgba(59, 94, 251, 0.45);
+        }
+        h1 { color: var(--text); font-size: 17px; font-weight: 700; line-height: 1.25; }
+        .app-header .app-subtitle { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+        h2 { color: var(--text); margin: 4px 0 18px 0; font-size: 18px; font-weight: 600; }
+        h3 { color: var(--text); font-size: 15px; font-weight: 600; }
+        .nav-tabs {
+            display: flex; flex-direction: column; gap: 2px;
+        }
+        .nav-tab {
+            display: flex; align-items: center; gap: 10px;
+            padding: 10px 12px; cursor: pointer; background: none; color: var(--text-muted);
+            border: none; border-radius: 10px; font-size: 13.5px; font-weight: 500;
+            font-family: inherit; transition: background 0.15s, color 0.15s;
+            width: 100%; text-align: left;
+        }
+        .nav-tab:hover { color: var(--text); background: var(--border); }
+        .nav-tab.active { background: var(--card); color: var(--primary); font-weight: 600; box-shadow: 0 2px 8px rgba(30,34,51,0.08); }
+        .nav-tab svg { flex-shrink: 0; }
+        .mobile-topbar { display: none; }
+        .sidebar-overlay { display: none; }
+        .sidebar-close-btn { display: none; }
+        @media (max-width: 1024px) {
+            .container { flex-direction: column; }
+            .mobile-topbar {
+                display: flex; align-items: center; justify-content: space-between;
+                padding: 14px 18px; border-bottom: 1px solid var(--border);
+                border-radius: 20px 20px 0 0; background: var(--card);
+            }
+            .mobile-topbar .hamburger-btn {
+                display: flex; align-items: center; justify-content: center;
+                width: 40px; height: 40px; border-radius: 10px; border: none;
+                background: var(--border); cursor: pointer; font-size: 18px; flex-shrink: 0;
+            }
+            .sidebar-overlay {
+                display: block; position: fixed; inset: 0; background: rgba(20, 22, 34, 0.45);
+                z-index: 999; opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+            }
+            .sidebar-overlay.open { opacity: 1; pointer-events: auto; }
+            .sidebar {
+                position: fixed; top: 0; left: 0; height: 100vh; width: 260px; max-width: 80vw;
+                z-index: 1000; border-radius: 0; border-right: 1px solid var(--border);
+                box-shadow: 8px 0 24px rgba(20,22,34,0.18);
+                transform: translateX(-100%); transition: transform 0.25s ease;
+            }
+            .sidebar.open { transform: translateX(0); }
+            .sidebar-close-btn {
+                display: flex; align-items: center; justify-content: center;
+                width: 32px; height: 32px; border-radius: 8px; border: none;
+                background: var(--border); cursor: pointer; font-size: 15px; margin-left: auto;
+            }
+            .nav-tab { width: 100%; padding: 10px 12px; font-size: 13.5px; gap: 10px; }
+            .main-content { padding: 22px 18px; }
+        }
+        .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+        .stat-box {
+            background: var(--card); padding: 18px 18px 16px; border-radius: var(--radius);
+            border: 1px solid var(--border); position: relative;
+        }
+        .stat-box .stat-icon {
+            width: 34px; height: 34px; border-radius: 10px; background: var(--primary-light);
+            color: var(--primary); display: flex; align-items: center; justify-content: center;
+            margin-bottom: 12px;
+        }
+        .stat-value { font-size: 26px; font-weight: 700; color: var(--text); line-height: 1.1; }
+        .stat-label { font-size: 12.5px; color: var(--text-muted); margin-top: 4px; }
+        .form-group { margin-bottom: 16px; }
+        label { display: block; margin-bottom: 6px; font-weight: 600; color: var(--text); font-size: 13.5px; }
+        input, select, textarea {
+            width: 100%; padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 10px;
+            background: var(--card); color: var(--text); font-size: 14px; font-family: inherit;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light);
+        }
+        button {
+            padding: 10px 20px; background: var(--primary); color: white; border: none;
+            border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: 600;
+            font-family: inherit; transition: background 0.15s, transform 0.05s;
+        }
+        button:hover { background: var(--primary-dark); }
+        button:active { transform: translateY(1px); }
+        button.secondary { background: var(--bg); color: var(--text); }
+        button.secondary:hover { background: var(--border); }
+        button.danger { background: var(--danger-bg); color: var(--danger-text); }
+        button.danger:hover { background: var(--danger); color: white; }
+        button.small { padding: 7px 13px; font-size: 12.5px; border-radius: 8px; }
+        .alert {
+            padding: 12px 16px; margin-bottom: 16px; border-radius: 12px; font-size: 14px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .alert-success { background: var(--success-bg); color: var(--success-text); }
+        .alert-error { background: var(--danger-bg); color: var(--danger-text); }
+        .loading { text-align: center; padding: 60px; color: var(--text-muted); }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 14px; }
+        th { background: var(--bg); color: var(--text-muted); padding: 11px 12px; text-align: left; font-weight: 600; font-size: 12.5px; }
+        th:first-child { border-radius: 8px 0 0 8px; }
+        th:last-child { border-radius: 0 8px 8px 0; }
+        td { padding: 12px; border-bottom: 1px solid var(--border); }
+        tr:last-child td { border-bottom: none; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; }
+        .card {
+            padding: 16px; background: var(--card); border: 1px solid var(--border);
+            border-radius: var(--radius); margin-bottom: 12px; transition: box-shadow 0.15s;
+        }
+        .card:hover { box-shadow: 0 4px 14px -6px rgba(30,34,51,0.10); }
+        .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+        .badge-in { background: var(--success-bg); color: var(--success-text); }
+        .badge-out { background: var(--danger-bg); color: var(--danger-text); }
+        .badge-adj { background: var(--warn-bg); color: var(--warn-text); }
+        .row-actions { display: flex; gap: 8px; margin-top: 10px; }
+        .loc-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+        .loc-tag { display: inline-block; background: var(--primary-light); color: var(--primary-dark); padding: 4px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 500; }
+        .search-results { border: 1px solid var(--border); border-radius: 10px; margin-top: 6px; max-height: 170px; overflow-y: auto; box-shadow: 0 8px 20px -8px rgba(30,34,51,0.15); }
+        .search-result-item { padding: 9px 12px; border-bottom: 1px solid var(--border); cursor: pointer; font-size: 13.5px; }
+        .search-result-item:last-child { border-bottom: none; }
+        .search-result-item:hover { background: var(--primary-light); }
+        @media print {
+            @page { size: A4; margin: 15mm; }
+            body * { visibility: hidden; }
+            .print-area, .print-area * { visibility: visible; }
+            .print-area { position: absolute; left: 0; top: 0; width: 100%; }
+            .no-print { display: none !important; }
+        }
+        .container { flex-direction: column !important; }
+        .main-content { padding: 22px 28px; }
+        @media (max-width: 760px) { .main-content { padding: 18px 14px; } }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        // ไฟล์นี้สร้างอัตโนมัติจาก index.html ด้วย scripts/build_check.py — อย่าแก้ตรงนี้
+        const { useState, useEffect } = React;
+        const { createClient } = supabase;
+        const client = createClient('https://fimdhwhaabryezgramxa.supabase.co', 'sb_publishable_vHRKOExvoBPhBqLMyjM0LA_gTal-mBU');
+
+        const CHEMICAL_GROUPS = [
+            { value: 'insecticide', label: 'สารกำจัดแมลง', bg: '#111827', color: '#f9fafb' },
+            { value: 'fungicide', label: 'สารป้องกันโรคพืช', bg: '#fde68a', color: '#78350f' },
+            { value: 'herbicide', label: 'สารกำจัดวัชพืช', bg: '#fecaca', color: '#7f1d1d' },
+            { value: 'fertilizer', label: 'อาหารเสริมพืช', bg: '#bbf7d0', color: '#14532d' },
+        ];
+        const chemGroupInfo = (v) => CHEMICAL_GROUPS.find(g => g.value === v);
+
+        // ฐานข้อมูลรหัสกลไกการออกฤทธิ์ (IRAC = สารกำจัดแมลง, FRAC = สารป้องกันกำจัดโรคพืช, HRAC = สารกำจัดวัชพืช)
+        // รูปแบบ: [ระบบ, รหัส, ชื่อกลุ่ม, กลไก, [ชื่อสาร ไทย/อังกฤษ ที่ใช้จับคู่กับ "ชื่อทางการ/สารเคมี"]]
+        // IRAC/FRAC อ้างอิงโปสเตอร์ ADAMA; HRAC อ้างอิงตารางมาตรฐานสากล (ไม่ได้อยู่ในโปสเตอร์) — ตรวจสอบก่อนใช้งานจริง
+        const MOA_DB = [
+            ['IRAC', '1A', 'คาร์บาเมต', 'ยับยั้งเอนไซม์อะซิทิลโคลีนเอสเทอเรส (AChE)', ['คาร์บาริล', 'carbaryl', 'เมโทมิล', 'methomyl', 'คาร์โบฟูราน', 'carbofuran', 'เบนฟูราคาร์บ', 'benfuracarb', 'ไทโอไดคาร์บ', 'thiodicarb', 'คาร์โบซัลแฟน', 'carbosulfan', 'โพรพ็อกเซอร์', 'propoxur', 'ฟีโนบูคาร์บ', 'fenobucarb', 'ไพริมิคาร์บ', 'pirimicarb', 'ไอโซโพรคาร์บ', 'isoprocarb', 'อัลดิคาร์บ', 'aldicarb']],
+            ['IRAC', '1B', 'ออร์กาโนฟอสเฟต', 'ยับยั้งเอนไซม์อะซิทิลโคลีนเอสเทอเรส (AChE)', ['คลอร์ไพริฟอส', 'chlorpyrifos', 'โพรฟีโนฟอส', 'profenofos', 'ไดคลอร์วอส', 'dichlorvos', 'มาลาไทออน', 'malathion', 'ไดเมทโธเอต', 'dimethoate', 'โอเมโทเอต', 'omethoate', 'เมทามิโดฟอส', 'methamidophos', 'โมโนโครโตฟอส', 'monocrotophos', 'ไตรอะโซฟอส', 'triazophos', 'ไดอะซินอน', 'diazinon', 'อะซีเฟต', 'acephate', 'เฟนิโตรไทออน', 'เฟนิโตรโทออน', 'fenitrothion', 'ควินาลฟอส', 'quinalphos', 'ไตรคลอร์ฟอน', 'trichlorfon', 'เฟนไทออน', 'fenthion', 'เฟนโธเอต', 'phenthoate', 'เทมีฟอส', 'temephos', 'ฟอสาโลน', 'phosalone']],
+            ['IRAC', '2B', 'ฟีนิลไพราโซล (ฟิโพรล)', 'ปิดกั้นช่องคลอไรด์ GABA-gated', ['ฟิโพรนิล', 'ฟิโฟรนิล', 'fipronil', 'อีทิโพรล', 'ethiprole']],
+            ['IRAC', '3A', 'ไพรีทรอยด์', 'ปรับการทำงานช่องโซเดียม (sodium channel modulators)', ['ไซเพอร์เมทริน', 'cypermethrin', 'ไซฮาโลทริน', 'cyhalothrin', 'เดลทาเมทริน', 'deltamethrin', 'ไบเฟนทริน', 'bifenthrin', 'เพอร์เมทริน', 'permethrin', 'เฟนโพรพาทริน', 'fenpropathrin', 'เฟนวาลีเรต', 'fenvalerate', 'ไซฟลูทริน', 'cyfluthrin', 'อีโทเฟนพรอกซ์', 'etofenprox', 'ฟลูวาลิเนต', 'fluvalinate', 'เอสเฟนวาลีเรต', 'esfenvalerate']],
+            ['IRAC', '4A', 'นีโอนิโคตินอยด์', 'กระตุ้นตัวรับ nAChR (ตัวรับอะซิทิลโคลีน)', ['อิมิดาโคลพริด', 'อิมิดาโคลพริค', 'imidacloprid', 'ไทอะมีทอกแซม', 'thiamethoxam', 'โคลไทอะนิดิน', 'clothianidin', 'อะซีทามิพริด', 'อะซีทรามิพริด', 'acetamiprid', 'ไดโนทีฟูแลน', 'dinotefuran', 'ไทอะโคลพริด', 'thiacloprid', 'ไนเทนไพแรม', 'nitenpyram']],
+            ['IRAC', '4C', 'ซัลฟอกซาฟลอร์', 'กระตุ้นตัวรับ nAChR', ['ซัลฟอกซาฟลอร์', 'sulfoxaflor']],
+            ['IRAC', '4D', 'ฟลูไพราดิฟูโรน', 'กระตุ้นตัวรับ nAChR', ['ฟลูไพราดิฟูโรน', 'flupyradifurone']],
+            ['IRAC', '5', 'สไปโนซิน', 'กระตุ้นตัวรับ nAChR (ตำแหน่งอื่น)', ['สไปโนแซด', 'spinosad', 'สไปนีโทแรม', 'spinetoram']],
+            ['IRAC', '6', 'อะเวอร์เมกติน/มิลเบมัยซิน', 'กระตุ้นช่องคลอไรด์ GluCl', ['อะบาเมกติน', 'abamectin', 'อีมาเมกติน', 'อีมาเมกติโซเอต', 'emamectin', 'มิลเบมัยซิน', 'milbemectin']],
+            ['IRAC', '9B', 'ไพเมโทรซีน', 'ยับยั้งอวัยวะรับความรู้สึกสายสัมผัส (chordotonal)', ['ไพเมโทรซีน', 'pymetrozine']],
+            ['IRAC', '10', 'สารยับยั้งการเจริญเติบโตของไร', 'ยับยั้งการเจริญเติบโต (CHS1/ไรทุกระยะ)', ['เฮกซีไทอะซอกซ์', 'hexythiazox', 'โคลเฟนเทซีน', 'clofentezine', 'อีทอกซาโซล', 'etoxazole']],
+            ['IRAC', '12A', 'ไดอะเฟนไทยูรอน', 'ยับยั้ง ATP synthase', ['ไดอะเฟนไทยูรอน', 'diafenthiuron']],
+            ['IRAC', '12C', 'โพรพาร์ไกต์', 'ยับยั้ง ATP synthase', ['โพรพาร์ไกต์', 'propargite']],
+            ['IRAC', '13', 'คลอร์เฟนาเพอร์', 'แยกออกซิเดทีฟฟอสฟอริเลชัน (uncoupler)', ['คลอร์เฟนาเพอร์', 'คลอร์ฟินาเพอร์', 'chlorfenapyr']],
+            ['IRAC', '14', 'เนไรสท็อกซิน', 'อุดช่อง nAChR', ['คาร์แทป', 'cartap', 'ไทโอไซแคม', 'thiocyclam', 'เบนซัลแทป', 'bensultap']],
+            ['IRAC', '15', 'เบนโซอิลยูเรีย', 'ยับยั้งการสังเคราะห์ไคติน', ['ลูเฟนนูรอน', 'lufenuron', 'โนวาลูรอน', 'novaluron', 'ไดฟลูเบนซูรอน', 'diflubenzuron', 'คลอฟลูอะซูรอน', 'chlorfluazuron', 'ฟลูเฟนอกซูรอน', 'flufenoxuron', 'เฮกซะฟลูมูรอน', 'hexaflumuron', 'เทฟลูเบนซูรอน', 'teflubenzuron', 'ไตรฟลูมูรอน', 'triflumuron']],
+            ['IRAC', '16', 'บูโพรเฟซิน', 'ยับยั้งการสังเคราะห์ไคติน (ชนิด 1)', ['บูโพรเฟซิน', 'buprofezin']],
+            ['IRAC', '17', 'ไซโรมาซีน', 'รบกวนการลอกคราบ', ['ไซโรมาซีน', 'cyromazine']],
+            ['IRAC', '18', 'ไดอะซิลไฮดราซีน', 'กระตุ้นตัวรับฮอร์โมนลอกคราบ (ecdysone agonist)', ['เมทอกซีฟีโนไซด์', 'methoxyfenozide', 'เทบูฟีโนไซด์', 'tebufenozide', 'โครมาฟีโนไซด์', 'chromafenozide', 'ฮาโลฟีโนไซด์', 'halofenozide']],
+            ['IRAC', '19', 'อะมิทราซ', 'กระตุ้นตัวรับออกโทพามีน', ['อะมิทราซ', 'amitraz']],
+            ['IRAC', '20D', 'ไบเฟนาเซต', 'ยับยั้งการขนส่งอิเล็กตรอน complex III', ['ไบเฟนาเซต', 'bifenazate']],
+            ['IRAC', '21A', 'METI (ยับยั้ง complex I)', 'ยับยั้งการขนส่งอิเล็กตรอน complex I', ['ไพริดาเบน', 'pyridaben', 'เฟนไพรอกซิเมต', 'fenpyroximate', 'เทบูเฟนไพแรด', 'tebufenpyrad', 'โทลเฟนไพแรด', 'tolfenpyrad']],
+            ['IRAC', '22A', 'อินดอกซาคาร์บ', 'ปิดกั้นช่องโซเดียม', ['อินดอกซาคาร์บ', 'indoxacarb']],
+            ['IRAC', '23', 'อนุพันธ์กรดเตตรอนิก/เตตรามิก', 'ยับยั้ง acetyl-CoA carboxylase', ['สไปโรไดโคลเฟน', 'spirodiclofen', 'สไปโรเมซิเฟน', 'spiromesifen', 'สไปโรเตตระแมต', 'spirotetramat']],
+            ['IRAC', '24A', 'ฟอสไฟด์', 'ยับยั้งการขนส่งอิเล็กตรอน complex IV', ['ซิงค์ฟอสไฟด์', 'zincphosphide', 'อะลูมิเนียมฟอสไฟด์', 'อลูมิเนียมฟอสไฟด์', 'aluminiumphosphide', 'aluminumphosphide', 'แคลเซียมฟอสไฟด์', 'ฟอสฟีน', 'phosphine']],
+            ['IRAC', '28', 'ไดอะไมด์', 'กระตุ้นตัวรับไรยาโนดีน (RyR)', ['คลอแรนทรานิลิโพรล', 'chlorantraniliprole', 'ฟลูเบนไดอะไมด์', 'flubendiamide', 'ไซแอนทรานิลิโพรล', 'cyantraniliprole', 'เตตระนิลิโพรล', 'tetraniliprole']],
+            ['IRAC', '29', 'ฟลอนิคามิด', 'ยับยั้งอวัยวะรับความรู้สึกสายสัมผัส (chordotonal)', ['ฟลอนิคามิด', 'ฟลอนิคามิค', 'flonicamid']],
+
+            ['FRAC', '1', 'เบนซิมิดาโซล/ไทโอฟาเนต', 'ขัดขวาง β-tubulin (การแบ่งเซลล์)', ['คาร์เบนดาซิม', 'carbendazim', 'ไทโอฟาเนต', 'thiophanate', 'เบโนมิล', 'benomyl']],
+            ['FRAC', '2', 'ไดคาร์บอกซิไมด์', 'ส่งสัญญาณออสโมติก (MAP kinase)', ['อิโพรไดโอน', 'iprodione', 'โพรไซมิโดน', 'procymidone', 'วินคลอโซลิน', 'vinclozolin']],
+            ['FRAC', '3', 'DMI (อะโซล)', 'ยับยั้งการสร้างสเตอรอล (C14-demethylase)', ['ไดฟีโนโคนาโซล', 'difenoconazole', 'โพรพิโคนาโซล', 'propiconazole', 'เทบูโคนาโซล', 'tebuconazole', 'เฮกซะโคนาโซล', 'hexaconazole', 'โพรคลอราซ', 'prochloraz', 'อีพอกซิโคนาโซล', 'epoxiconazole', 'ฟลูไตรอะฟอล', 'flutriafol', 'ไตรฟอรีน', 'triforine', 'ไมโคลบิวทานิล', 'myclobutanil', 'เพนโคนาโซล', 'penconazole', 'ไซโพรโคนาโซล', 'cyproconazole', 'อิมิเบนโคนาโซล', 'imibenconazole', 'ไตรอะดิเมฟอน', 'triadimefon', 'ไตรอะดิเมนอล', 'triadimenol']],
+            ['FRAC', '4', 'ฟีนิลเอไมด์ (PA)', 'ยับยั้งการสังเคราะห์ RNA (RNA polymerase I)', ['เมทาแลกซิล', 'metalaxyl', 'เมฟีโนแซม', 'mefenoxam', 'ออกซาดิซิล', 'oxadixyl']],
+            ['FRAC', '6', 'ไอโซโพรไทโอเลน', 'ยับยั้งการสังเคราะห์ฟอสโฟลิพิด', ['ไอโซโพรไทโอเลน', 'isoprothiolane']],
+            ['FRAC', '7', 'SDHI', 'ยับยั้งการหายใจ (complex II: SDH)', ['โบสคาลิด', 'boscalid', 'ฟลูโอไพแรม', 'fluopyram', 'เพนไทโอไพราด', 'penthiopyrad', 'ฟลูโทลานิล', 'flutolanil', 'คาร์บอกซิน', 'carboxin', 'ไอโซไพราซัม', 'isopyrazam']],
+            ['FRAC', '9', 'อะนิลิโนไพริมิดีน', 'ยับยั้งการสังเคราะห์เมไทโอนีน', ['ไซโพรไดนิล', 'cyprodinil', 'ไพริเมทานิล', 'pyrimethanil']],
+            ['FRAC', '11', 'QoI (สโตรบิลูริน)', 'ยับยั้งการหายใจ (complex III: Qo site)', ['อะซอกซีสโตรบิน', 'azoxystrobin', 'ไพราโคลสโตรบิน', 'pyraclostrobin', 'ไตรฟลอกซีสโตรบิน', 'trifloxystrobin', 'เครสออกซิมเมทิล', 'kresoxim', 'พิคอกซีสโตรบิน', 'picoxystrobin', 'เฟนามิโดน', 'fenamidone']],
+            ['FRAC', '12', 'ฟีนิลไพร์โรล', 'ส่งสัญญาณออสโมติก (MAP/histidine kinase)', ['ฟลูดิออกโซนิล', 'fludioxonil']],
+            ['FRAC', '14', 'ไฮโดรคาร์บอนอะโรมาติก', 'รบกวนไขมัน/เยื่อหุ้มเซลล์', ['โทลโคฟอส', 'tolclofos', 'เอทริไดอะโซล', 'etridiazole']],
+            ['FRAC', '16.1', 'ยับยั้งการสังเคราะห์เมลานิน (MBI-R)', 'ยับยั้งเมลานินที่ผนังเซลล์', ['ไตรไซคลาโซล', 'tricyclazole']],
+            ['FRAC', '17', 'ไฮดรอกซีอะนิไลด์', 'ยับยั้งการสังเคราะห์สเตอรอล (KRI)', ['เฟนเฮกซาไมด์', 'fenhexamid', 'เฟนไพราซามีน', 'fenpyrazamine']],
+            ['FRAC', '20', 'เฟนิลยูเรีย', 'ขัดขวางโครงร่างเซลล์', ['เพนไซคูรอน', 'pencycuron']],
+            ['FRAC', '21', 'QiI', 'ยับยั้งการหายใจ (complex III: Qi site)', ['ไซอะโซฟามิด', 'cyazofamid']],
+            ['FRAC', '22', 'ไทอะโซลคาร์บอกซาไมด์', 'ขัดขวาง β-tubulin', ['อีทาบอกแซม', 'ethaboxam']],
+            ['FRAC', '24', 'ปฏิชีวนะ (คาซูกาไมซิน)', 'ยับยั้งการสังเคราะห์โปรตีน', ['คาซูกาไมซิน', 'kasugamycin']],
+            ['FRAC', '27', 'ไซยาโนอะซีทาไมด์-ออกซิม', 'ไม่ทราบกลไกแน่ชัด', ['ไซม็อกซานิล', 'cymoxanil']],
+            ['FRAC', '28', 'คาร์บาเมต (โพรพาโมคาร์บ)', 'ยับยั้งการสังเคราะห์ไขมันและเยื่อหุ้มเซลล์', ['โพรพาโมคาร์บ', 'propamocarb']],
+            ['FRAC', '29', 'ฟลูอะซินัม', 'แยกออกซิเดทีฟฟอสฟอริเลชัน (uncoupler)', ['ฟลูอะซินัม', 'fluazinam']],
+            ['FRAC', '40', 'CAA', 'ยับยั้งการสังเคราะห์ผนังเซลล์', ['ไดเมโทมอร์ฟ', 'dimethomorph', 'แมนดิโพรพามิด', 'mandipropamid']],
+            ['FRAC', 'M01', 'ทองแดง', 'ออกฤทธิ์หลายตำแหน่ง (multi-site)', ['คอปเปอร์', 'copper', 'ทองแดง', 'คิวพรัส', 'ไฮดรอกไซด์ทองแดง']],
+            ['FRAC', 'M02', 'กำมะถัน', 'ออกฤทธิ์หลายตำแหน่ง (multi-site)', ['ซัลเฟอร์', 'sulfur', 'sulphur', 'กำมะถัน']],
+            ['FRAC', 'M03', 'ไดไทโอคาร์บาเมต', 'ออกฤทธิ์หลายตำแหน่ง (multi-site)', ['แมนโคเซบ', 'mancozeb', 'ไมโคแซบ', 'แมเนบ', 'maneb', 'โพรพิเนบ', 'propineb', 'ไทแรม', 'thiram', 'ไซเนบ', 'zineb', 'เมทิแรม', 'metiram', 'ซิแรม', 'ziram']],
+            ['FRAC', 'M04', 'พทาลิไมด์', 'ออกฤทธิ์หลายตำแหน่ง (multi-site)', ['แคปแทน', 'captan', 'โฟลเพท', 'folpet']],
+            ['FRAC', 'M05', 'คลอโรไนไตรล์', 'ออกฤทธิ์หลายตำแหน่ง (multi-site)', ['คลอโรทาโลนิล', 'chlorothalonil']],
+            ['FRAC', 'M09', 'ควิโนน', 'ออกฤทธิ์หลายตำแหน่ง (multi-site)', ['ไดไทอานอน', 'dithianon']],
+            ['FRAC', 'P07', 'ฟอสโฟเนต', 'กระตุ้นภูมิต้านทานพืช', ['โฟเซทิล', 'fosetyl', 'ฟอสโฟเนต', 'phosphonate']],
+            ['FRAC', 'U12', 'โดดีน', 'ไม่ทราบกลไกแน่ชัด', ['โดดีน', 'dodine']],
+
+            ['HRAC', '1', 'ยับยั้ง ACCase', 'ยับยั้งการสังเคราะห์ไขมัน (ACCase)', ['ควิซาโลฟอป', 'quizalofop', 'ฟลูอะซิฟอป', 'fluazifop', 'เฮลอกซีฟอป', 'haloxyfop', 'ไซฮาโลฟอป', 'cyhalofop', 'เซทอกซิดิม', 'sethoxydim', 'คลีโทดิม', 'clethodim', 'เฟนอกซาโพรพ', 'fenoxaprop']],
+            ['HRAC', '2', 'ยับยั้ง ALS', 'ยับยั้งการสังเคราะห์กรดอะมิโนกิ่ง (ALS)', ['บิสไพริแบก', 'bispyribac', 'ฮาโลซัลฟูรอน', 'halosulfuron', 'เมทซัลฟูรอน', 'metsulfuron', 'ไพราโซซัลฟูรอน', 'pyrazosulfuron', 'เบนซัลฟูรอน', 'bensulfuron', 'อิมาซาพิร', 'imazapyr', 'อิมาซาเพอร์', 'imazapic']],
+            ['HRAC', '3', 'ยับยั้งไมโครทูบูล', 'ขัดขวางการแบ่งเซลล์ (microtubule)', ['เพนดิเมทาลิน', 'pendimethalin', 'ไตรฟลูราลิน', 'trifluralin']],
+            ['HRAC', '4', 'ออกซินสังเคราะห์', 'เลียนแบบฮอร์โมนออกซิน', ['2,4-ดี', '2,4-d', '24ดี', 'ไตรโคลเพอร์', 'triclopyr', 'ฟลูรอกซิเพอร์', 'fluroxypyr', 'ไดแคมบา', 'dicamba', 'พิโคลแรม', 'picloram', 'ควินคลอแรค', 'quinclorac']],
+            ['HRAC', '5', 'ยับยั้งการสังเคราะห์แสง PSII (ไตรอะซีน)', 'ยับยั้งการสังเคราะห์แสง PS II', ['อะทราซีน', 'atrazine', 'อามีทรีน', 'ametryn', 'ซิมาซีน', 'simazine', 'เฮกซะซิโนน', 'hexazinone', 'เมทริบูซิน', 'metribuzin', 'พรอมีทรีน', 'prometryn']],
+            ['HRAC', '6', 'ยับยั้งการสังเคราะห์แสง PSII (ไนไตรล์/เบนโซไทอะไดอะซิโนน)', 'ยับยั้งการสังเคราะห์แสง PS II', ['เบนทาโซน', 'bentazone', 'bentazon']],
+            ['HRAC', '7', 'ยับยั้งการสังเคราะห์แสง PSII (ยูเรีย/อะไมด์)', 'ยับยั้งการสังเคราะห์แสง PS II', ['ไดยูรอน', 'diuron', 'โพรพานิล', 'propanil', 'ลินูรอน', 'linuron']],
+            ['HRAC', '8', 'ไทโอคาร์บาเมต', 'ยับยั้งการสังเคราะห์ไขมัน', ['ไทโอเบนคาร์บ', 'thiobencarb']],
+            ['HRAC', '9', 'ไกลโฟเซต', 'ยับยั้ง EPSP synthase', ['ไกลโฟเซต', 'glyphosate']],
+            ['HRAC', '10', 'กลูโฟซิเนต', 'ยับยั้ง glutamine synthetase', ['กลูโฟซิเนต', 'glufosinate']],
+            ['HRAC', '14', 'ยับยั้ง PPO', 'ยับยั้งเอนไซม์ protoporphyrinogen oxidase', ['ออกซาไดอะซอน', 'oxadiazon', 'อ๊อกซีฟลูออร์เฟน', 'ออกซีฟลูออร์เฟน', 'oxyfluorfen', 'ฟลูมิออกซาซิน', 'flumioxazin']],
+            ['HRAC', '15', 'ยับยั้งการสังเคราะห์กรดไขมันสายยาว (VLCFA)', 'ยับยั้ง VLCFA', ['อะซีโทคลอร์', 'acetochlor', 'บิวทาคลอร์', 'butachlor', 'ไพรทิลาคลอร์', 'pretilachlor', 'อะลาคลอร์', 'alachlor', 'เมโทลาคลอร์', 'metolachlor']],
+            ['HRAC', '22', 'PSI (ไบไพริดิเลียม)', 'ดึงอิเล็กตรอนจาก PS I', ['ไดควอต', 'diquat', 'พาราควอต', 'paraquat']]
+        ];
+        const MOA_SYS_STYLE = {
+            IRAC: { bg: '#ede9fe', color: '#5b21b6', label: 'แมลง' },
+            FRAC: { bg: '#e0f2fe', color: '#075985', label: 'โรคพืช' },
+            HRAC: { bg: '#dcfce7', color: '#166534', label: 'วัชพืช' }
+        };
+        const moaNorm = (s) => String(s || '').toLowerCase().replace(/[\s\-_.,()/]+/g, '');
+        const MOA_INDEX = MOA_DB.map(([sys, code, group, moa, names]) => ({ sys, code, group, moa, names: names.map(moaNorm) }));
+        const moaFor = (activeIngredient) => {
+            const t = moaNorm(activeIngredient);
+            if (!t) return [];
+            return MOA_INDEX.filter(e => e.names.some(n => n && t.includes(n))).map(({ sys, code, group, moa }) => ({ sys, code, group, moa }));
+        };
+        const moaKey = (m) => m.sys + '|' + m.code;
+        const moaRank = (m) => {
+            const sysOrder = { IRAC: 0, FRAC: 1, HRAC: 2 }[m.sys];
+            const mm = String(m.code).match(/^([A-Z]*)(\d+(?:\.\d+)?)(.*)$/) || [];
+            const pre = { '': 0, M: 1, P: 2, U: 3 }[mm[1] || ''] ?? 4;
+            return [sysOrder, pre, parseFloat(mm[2] || 0), mm[3] || ''];
+        };
+        const moaCompare = (a, b) => {
+            const ra = moaRank(a), rb = moaRank(b);
+            for (let i = 0; i < ra.length; i++) { if (ra[i] < rb[i]) return -1; if (ra[i] > rb[i]) return 1; }
+            return 0;
+        };
+
+        // ประเภทแมลง/ศัตรูพืช — ดึงจากข้อความ "สรรพคุณ" และชื่อสินค้า (ไม่ได้แต่งข้อมูลเพิ่ม)
+        const PEST_DB = [
+            ['หนอน', ['หนอนกระทู้', 'หนอนใยผัก', 'หนอนเจาะ', 'หนอนกอ', 'หนอนห่อใบ', 'หนอนม้วนใบ', 'หนอนชอนใบ', 'หนอนผีเสื้อ', 'หนอนแมลงวัน', 'หนอนด้วง', 'หนอน']],
+            ['เพลี้ย', ['เพลี้ยอ่อน', 'เพลี้ยไฟ', 'เพลี้ยจักจั่น', 'เพลี้ยไก่แจ้', 'เพลี้ยแป้ง', 'เพลี้ยกระโดด', 'เพลี้ยหอย', 'เพลี้ย']],
+            ['ไร', ['ไรแดง', 'ไรขาว', 'ไรสนิม', 'ไรแมงมุม']],
+            ['แมลงปากดูด', ['แมลงปากดูด']],
+            ['แมลงปากกัด', ['แมลงปากกัด']],
+            ['ด้วง/แมลงปีกแข็ง', ['แมลงปีกแข็ง', 'ด้วง', 'มอด']],
+            ['แมลงวัน/แมลงหวี่/ทริปส์', ['แมลงหวี่ขาว', 'แมลงวันทอง', 'แมลงวันผลไม้', 'แมลงวัน', 'แมลงหวี่', 'ทริปส์']],
+            ['มวน/ตั๊กแตน', ['มวน', 'ตั๊กแตน', 'จิ้งหรีด']],
+            ['ปลวก/มด', ['ปลวก', 'มดแดง', 'มดคันไฟ']],
+            ['หนู/หอย', ['หนู', 'หอยเชอรี่', 'หอยทาก']]
+        ];
+        const pestsFor = (text) => {
+            const t = String(text || '').replace(/ขี้หนู|หนูคู่แมว|หนูแก้ว/g, '');
+            const cats = [], words = [];
+            PEST_DB.forEach(([cat, ws]) => {
+                const found = ws.filter(w => t.includes(w));
+                if (!found.length) return;
+                cats.push(cat);
+                // ถ้ามีคำเฉพาะแล้ว ไม่ต้องแสดงคำกว้าง (เช่น "หนอน", "เพลี้ย") ซ้ำ
+                const specific = found.filter(w => !ws.some(o => o !== w && o.length > w.length && o.includes(w) && found.includes(o)));
+                specific.forEach(w => { if (!words.includes(w)) words.push(w); });
+            });
+            return { cats, words };
+        };
+
+        // ข้อควรระวังด้านพื้นที่/พืช ตามกลุ่มสาร (ข้อมูลทั่วไปของกลุ่มสาร ไม่ใช่ข้อกำหนดตามฉลาก — ต้องตรวจฉลากสินค้าเสมอ)
+        const ECO_FLAGS = {
+            bee:   { label: '🐝 พิษต่อผึ้ง', text: 'เป็นพิษต่อผึ้ง — งดพ่นช่วงพืชออกดอก/ใกล้รังผึ้ง', bg: '#fef3c7', color: '#92400e' },
+            water: { label: '🐟 พิษต่อปลา/สัตว์น้ำ', text: 'เป็นพิษต่อปลา/สัตว์น้ำ — ห้ามใช้ใกล้บ่อปลา แหล่งน้ำ นาที่เลี้ยงปลา/กุ้ง และห้ามล้างอุปกรณ์ลงแหล่งน้ำ', bg: '#dbeafe', color: '#1e40af' },
+            drift: { label: '🌿 ระวังละอองฟุ้ง/พืชอ่อนไหว', text: 'ระวังละอองฟุ้งไปโดนพืชอื่น — ห้ามพ่นใกล้พืชที่ไวต่อสารกลุ่มนี้ (เช่น พืชใบกว้าง/พืชผัก)', bg: '#dcfce7', color: '#166534' },
+            burn:  { label: '🌿 อาจไหม้พืช', text: 'พืชตระกูลแตงและพืชอ่อนไวอาจไหม้ — ไม่พ่นช่วงแดดจัด/อุณหภูมิสูง และไม่ผสมกับน้ำมัน', bg: '#dcfce7', color: '#166534' }
+        };
+        const ECO_BY_CODE = {
+            'IRAC 1A': ['bee', 'water'], 'IRAC 1B': ['bee', 'water'], 'IRAC 2B': ['bee', 'water'], 'IRAC 3A': ['bee', 'water'],
+            'IRAC 4A': ['bee', 'water'], 'IRAC 4C': ['bee'], 'IRAC 4D': ['bee'], 'IRAC 5': ['bee', 'water'], 'IRAC 6': ['bee', 'water'],
+            'IRAC 13': ['bee', 'water'], 'IRAC 14': ['water'], 'IRAC 15': ['water'], 'IRAC 21A': ['bee', 'water'], 'IRAC 22A': ['bee', 'water'], 'IRAC 28': ['water'],
+            'FRAC 3': ['water'], 'FRAC 11': ['water'], 'FRAC 29': ['water'], 'FRAC M01': ['water'], 'FRAC M03': ['water'], 'FRAC M04': ['water'], 'FRAC M05': ['water'],
+            'FRAC M02': ['burn'],
+            'HRAC 2': ['drift'], 'HRAC 4': ['drift'], 'HRAC 9': ['drift'], 'HRAC 10': ['drift'], 'HRAC 14': ['water'], 'HRAC 15': ['water'], 'HRAC 22': ['drift', 'water']
+        };
+        const ecoFor = (moaList) => {
+            const out = [];
+            moaList.forEach(m => (ECO_BY_CODE[m.sys + ' ' + m.code] || []).forEach(f => { if (!out.includes(f)) out.push(f); }));
+            return out;
+        };
+
+        function MoaBadge({ m }) {
+            const st = MOA_SYS_STYLE[m.sys];
+            return <span className="badge" style={{background: st.bg, color: st.color, marginRight: '4px', display: 'inline-block'}} title={m.sys + ' ' + m.code + ' — ' + m.group + ': ' + m.moa}>{m.sys} {m.code}</span>;
+        }
+
+        function ChemicalCheck({ products, stock, locations }) {
+            const [search, setSearch] = useState('');
+            const [groupFilter, setGroupFilter] = useState('');
+            const [moaFilter, setMoaFilter] = useState('');
+            const [pestFilter, setPestFilter] = useState('');
+            const [ecoFilter, setEcoFilter] = useState('');
+            const [grouped, setGrouped] = useState(true);
+            const [expanded, setExpanded] = useState({});
+
+            const eligible = products
+                .filter(p => p.active_ingredient || p.usage_info || p.restrictions || p.chemical_group || p.mechanism_of_action || p.applicable_crops)
+                .map(p => { const _moa = moaFor(p.active_ingredient); return { ...p, _moa, _eco: ecoFor(_moa), _pest: pestsFor((p.usage_info || '') + ' ' + (p.name || '')) }; });
+            const pestCounts = {};
+            eligible.forEach(p => p._pest.cats.forEach(c => { pestCounts[c] = (pestCounts[c] || 0) + 1; }));
+
+            // รายการรหัสที่มีอยู่จริงในข้อมูล สำหรับตัวกรอง
+            const moaCounts = {};
+            eligible.forEach(p => p._moa.forEach(m => { const k = moaKey(m); moaCounts[k] = moaCounts[k] || { m, n: 0 }; moaCounts[k].n++; }));
+            const moaOptions = Object.values(moaCounts).sort((a, b) => moaCompare(a.m, b.m));
+            const noMoaCount = eligible.filter(p => p._moa.length === 0).length;
+
+            const q = search.trim();
+            const qLower = q.toLowerCase().replace(/\s+/g, '');
+            const filtered = eligible
+                .filter(p => !groupFilter || p.chemical_group === groupFilter)
+                .filter(p => !moaFilter || (moaFilter === 'none' ? p._moa.length === 0 : p._moa.some(m => moaKey(m) === moaFilter)))
+                .filter(p => !pestFilter || p._pest.cats.includes(pestFilter))
+                .filter(p => !ecoFilter || p._eco.includes(ecoFilter))
+                .filter(p =>
+                    !q ||
+                    p.name?.includes(q) ||
+                    p.company?.includes(q) ||
+                    p.product_code?.includes(q.toUpperCase()) ||
+                    p.active_ingredient?.toLowerCase().includes(q.toLowerCase()) ||
+                    p.usage_info?.includes(q) ||
+                    p.mechanism_of_action?.includes(q) ||
+                    p.applicable_crops?.includes(q) ||
+                    p.restrictions?.includes(q) ||
+                    p._eco.some(f => ECO_FLAGS[f].text.includes(q) || ECO_FLAGS[f].label.includes(q)) ||
+                    p._pest.cats.some(c => c.includes(q)) ||
+                    p._pest.words.some(w => w.includes(q)) ||
+                    p._moa.some(m => (m.sys + m.code).toLowerCase() === qLower || m.code.toLowerCase() === qLower || m.group.includes(q))
+                )
+                .sort((a, b) => (a.chemical_group || 'zzz').localeCompare(b.chemical_group || 'zzz'));
+
+            // จัดกลุ่มตามรหัส (สินค้าที่มีหลายรหัสจะอยู่ในหลายกลุ่ม)
+            const sections = [];
+            if (grouped) {
+                const map = {};
+                filtered.forEach(p => {
+                    const ms = p._moa.length ? p._moa : [null];
+                    ms.forEach(m => {
+                        const k = m ? moaKey(m) : 'none';
+                        if (!map[k]) { map[k] = { key: k, m, rows: [] }; sections.push(map[k]); }
+                        map[k].rows.push(p);
+                    });
+                });
+                sections.sort((a, b) => (a.m && b.m) ? moaCompare(a.m, b.m) : (a.m ? -1 : (b.m ? 1 : 0)));
+                // เมื่อเลือก/ค้นหาด้วยรหัสกลุ่ม ให้แสดงเฉพาะกลุ่มรหัสนั้น (ไม่แสดงกลุ่มอื่นของสินค้าผสม)
+                const isCodeMatch = (m) => m && ((m.sys + m.code).toLowerCase() === qLower || m.code.toLowerCase() === qLower);
+                if (moaFilter && moaFilter !== 'none') {
+                    for (let i = sections.length - 1; i >= 0; i--) if (sections[i].key !== moaFilter) sections.splice(i, 1);
+                } else if (q && sections.some(s => isCodeMatch(s.m))) {
+                    for (let i = sections.length - 1; i >= 0; i--) if (!isCodeMatch(sections[i].m)) sections.splice(i, 1);
+                }
+            } else {
+                sections.push({ key: 'all', m: null, rows: filtered, flat: true });
+            }
+
+            const locsFor = (productId) => stock
+                .filter(s => s.product_id === productId && parseFloat(s.quantity) > 0)
+                .map(s => (locations.find(l => l.id === s.location_id) || {}).name)
+                .filter(Boolean);
+
+            return (
+                <div>
+                    <h2>ตรวจยา</h2>
+                    <div style={{color: 'var(--text-muted)', fontSize: '13px', marginBottom: '14px'}}>
+                        แสดงเฉพาะสินค้าที่มีข้อมูลสารเคมี/สรรพคุณ/ข้อจำกัดการใช้ — ใช้ค้นหายาที่ใช้สารตัวเดียวกันเพื่อหาสินค้าทดแทน
+                    </div>
+                    <div className="grid-3" style={{marginBottom: '10px', maxWidth: '900px'}}>
+                        <input type="text" placeholder="ค้นหา (ชื่อ/รหัส/ชื่อทางการ/สรรพคุณ/รหัสกลุ่ม เช่น 3A, 11)..." value={search} onChange={(e) => setSearch(e.target.value)} />
+                        <select value={groupFilter} onChange={(e) => setGroupFilter(e.target.value)}>
+                            <option value="">ทุกแท็ก</option>
+                            {CHEMICAL_GROUPS.map(g => (<option key={g.value} value={g.value}>{g.label}</option>))}
+                        </select>
+                        <select value={moaFilter} onChange={(e) => setMoaFilter(e.target.value)}>
+                            <option value="">ทุกรหัสกลุ่ม (IRAC/FRAC/HRAC)</option>
+                            {['IRAC', 'FRAC', 'HRAC'].map(sys => (
+                                <optgroup key={sys} label={sys + ' — ' + MOA_SYS_STYLE[sys].label}>
+                                    {moaOptions.filter(o => o.m.sys === sys).map(o => (<option key={moaKey(o.m)} value={moaKey(o.m)}>{sys} {o.m.code} · {o.m.group} ({o.n})</option>))}
+                                </optgroup>
+                            ))}
+                            <option value="none">ยังไม่มีรหัสกลุ่ม ({noMoaCount})</option>
+                        </select>
+                        <select value={pestFilter} onChange={(e) => setPestFilter(e.target.value)}>
+                            <option value="">ทุกประเภทแมลง/ศัตรูพืช</option>
+                            {PEST_DB.filter(([c]) => pestCounts[c]).map(([c]) => (<option key={c} value={c}>{c} ({pestCounts[c]})</option>))}
+                        </select>
+                        <select value={ecoFilter} onChange={(e) => setEcoFilter(e.target.value)}>
+                            <option value="">ทุกข้อควรระวัง (ผึ้ง/สัตว์น้ำ/พืช)</option>
+                            {Object.entries(ECO_FLAGS).map(([k, f]) => (<option key={k} value={k}>{f.label} ({eligible.filter(p => p._eco.includes(k)).length})</option>))}
+                        </select>
+                    </div>
+                    <label style={{display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '13px', marginBottom: '14px', cursor: 'pointer'}}>
+                        <input type="checkbox" checked={grouped} onChange={(e) => setGrouped(e.target.checked)} style={{width: 'auto'}} />
+                        จัดกลุ่มตามรหัสกลไกการออกฤทธิ์ (สินค้าที่มีหลายสาร จะแสดงในทุกกลุ่มที่เกี่ยวข้อง)
+                    </label>
+                    <div style={{overflowX: 'auto'}}>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ชื่อสินค้า</th>
+                                    <th>รหัส</th>
+                                    <th>กลุ่มสาร</th>
+                                    <th>รหัสกลุ่ม (IRAC/FRAC/HRAC)</th>
+                                    <th>กลไกการออกฤทธิ์</th>
+                                    <th>ชื่อสามัญ</th>
+                                    <th>ประโยชน์</th>
+                                    <th>แมลง/ศัตรูพืชเป้าหมาย</th>
+                                    <th>ในพื้นที่</th>
+                                    <th>ข้อควรระวัง</th>
+                                    <th>ที่อยู่จัดเก็บ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {sections.map(sec => (
+                                <React.Fragment key={sec.key}>
+                                {!sec.flat && (
+                                    <tr>
+                                        <td colSpan="11" style={{background: sec.m ? MOA_SYS_STYLE[sec.m.sys].bg : 'var(--border)', fontWeight: 700, color: sec.m ? MOA_SYS_STYLE[sec.m.sys].color : 'var(--text)'}}>
+                                            {sec.m ? (sec.m.sys + ' กลุ่ม ' + sec.m.code + ' — ' + sec.m.group) : 'ยังไม่มีรหัสกลุ่ม (ชื่อทางการไม่ตรงกับฐานข้อมูล IRAC/FRAC/HRAC)'}
+                                            <span style={{fontWeight: 400, marginLeft: '8px', fontSize: '12px'}}>{sec.m ? sec.m.moa + ' · ' : ''}{sec.rows.length} รายการ</span>
+                                        </td>
+                                    </tr>
+                                )}
+                                {sec.rows.map(p => {
+                                    const g = chemGroupInfo(p.chemical_group);
+                                    const locs = locsFor(p.id);
+                                    return (
+                                    <tr key={sec.key + p.id}>
+                                        <td><strong>{p.name}</strong>{p.company ? <div style={{fontSize: '11px', color: 'var(--text-muted)'}}>{p.company}</div> : null}</td>
+                                        <td style={{fontSize: '12px'}}>{p.product_code}</td>
+                                        <td>
+                                            {g ? <span className="badge" style={{background: g.bg, color: g.color}}>{g.label}</span> : '-'}
+                                        </td>
+                                        <td>{p._moa.length ? p._moa.map(m => <MoaBadge key={moaKey(m)} m={m} />) : <span style={{color: 'var(--text-muted)'}}>-</span>}</td>
+                                        <td style={{maxWidth: '180px', fontSize: '13px'}}>
+                                            {p.mechanism_of_action || (p._moa.length ? <span style={{color: 'var(--text-muted)'}}>{p._moa.map(m => m.moa).join(' / ')}</span> : '-')}
+                                        </td>
+                                        <td>
+                                            {p.active_ingredient ? <span className="badge" style={{background: '#e1f0ff', color: '#0b5394'}}>🧪 {p.active_ingredient}</span> : '-'}
+                                        </td>
+                                        <td style={{maxWidth: '280px'}}>
+                                            {p.usage_info ? (
+                                                expanded[p.id] || p.usage_info.length <= 80 ? (
+                                                    <span style={{whiteSpace: 'pre-line'}}>{p.usage_info}</span>
+                                                ) : (
+                                                    <span>
+                                                        {p.usage_info.slice(0, 80)}...{' '}
+                                                        <span style={{color: 'var(--primary)', cursor: 'pointer', fontSize: '12px'}} onClick={() => setExpanded({...expanded, [p.id]: true})}>ดูเพิ่มเติม</span>
+                                                    </span>
+                                                )
+                                            ) : '-'}
+                                        </td>
+                                        <td style={{maxWidth: '200px'}}>
+                                            {p._pest.words.length ? p._pest.words.map(w => (<span key={w} className="badge" style={{background: '#fff4e5', color: '#9a5b00', marginRight: '4px', marginBottom: '3px', display: 'inline-block', cursor: 'pointer'}} title="กดเพื่อค้นหาสินค้าที่ใช้กับศัตรูพืชชนิดนี้" onClick={() => setSearch(w)}>🐛 {w}</span>)) : <span style={{color: 'var(--text-muted)'}}>-</span>}
+                                        </td>
+                                        <td style={{maxWidth: '180px', fontSize: '13px'}}>{p.applicable_crops || '-'}</td>
+                                        <td style={{maxWidth: '220px'}}>
+                                            {p.restrictions ? <span style={{color: '#c0392b', whiteSpace: 'pre-line'}}>⚠️ {p.restrictions}</span> : (p._eco.length ? null : '-')}
+                                            {p._eco.length > 0 && (
+                                                <div style={{marginTop: p.restrictions ? '6px' : 0}}>
+                                                    {p._eco.map(f => (<div key={f} style={{background: ECO_FLAGS[f].bg, color: ECO_FLAGS[f].color, borderRadius: '8px', padding: '3px 8px', fontSize: '11.5px', marginBottom: '3px'}} title="ข้อมูลทั่วไปตามกลุ่มสาร ไม่ใช่ข้อกำหนดตามฉลาก — โปรดตรวจฉลากสินค้าก่อนใช้">{ECO_FLAGS[f].label}: {ECO_FLAGS[f].text.split(' — ')[1]}</div>))}
+                                                </div>
+                                            )}
+                                        </td>
+                                        <td style={{fontSize: '12px'}}>
+                                            {locs.length > 0 ? locs.map(n => '📍 ' + n).join(', ') : <span style={{color: 'var(--text-muted)'}}>ยังไม่มีสต็อก</span>}
+                                        </td>
+                                    </tr>
+                                    );
+                                })}
+                                </React.Fragment>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                    {filtered.length === 0 && <div style={{color: 'var(--text-muted)', marginTop: '15px'}}>ไม่พบสินค้าที่มีข้อมูลตรงกับคำค้นหา</div>}
+                    <div style={{color: 'var(--text-muted)', fontSize: '12px', marginTop: '10px'}}>แสดง {filtered.length} จาก {eligible.length} รายการที่มีข้อมูล (ทั้งหมด {products.length} รายการ)</div>
+                </div>
+            );
+        }
+
+
+        // โหลดเฉพาะคอลัมน์ที่ใช้ในหน้าตรวจยา (ไม่ดึงราคา/ต้นทุน)
+        const PRODUCT_COLS = 'id,product_code,name,company,category,unit,chemical_group,active_ingredient,mechanism_of_action,usage_info,applicable_crops,restrictions';
+
+        function CheckApp() {
+            const [state, setState] = useState({ loading: true, error: null, products: [], stock: [], locations: [] });
+            useEffect(() => {
+                (async () => {
+                    try {
+                        let products = [];
+                        for (let i = 0; i < 10; i++) {
+                            const r = await client.from('products').select(PRODUCT_COLS).range(i * 1000, i * 1000 + 999);
+                            if (r.error) throw r.error;
+                            products = products.concat(r.data || []);
+                            if (!r.data || r.data.length < 1000) break;
+                        }
+                        const [st, lo] = await Promise.all([
+                            client.from('product_location_stock').select('product_id,location_id,quantity').limit(10000),
+                            client.from('storage_locations').select('id,name')
+                        ]);
+                        if (st.error) throw st.error;
+                        if (lo.error) throw lo.error;
+                        setState({ loading: false, error: null, products, stock: st.data || [], locations: lo.data || [] });
+                    } catch (err) {
+                        setState(s => ({ ...s, loading: false, error: err.message || String(err) }));
+                    }
+                })();
+            }, []);
+            if (state.loading) return <div className="container"><div className="loading">กำลังโหลดข้อมูล...</div></div>;
+            if (state.error) return <div className="container"><div className="main-content"><div className="alert alert-error">โหลดข้อมูลไม่สำเร็จ: {state.error}</div></div></div>;
+            return (
+                <div className="container">
+                    <div className="main-content">
+                        <ChemicalCheck products={state.products} stock={state.stock} locations={state.locations} />
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.render(<CheckApp />, document.getElementById('root'));
+    </script>
+</body>
+</html>
