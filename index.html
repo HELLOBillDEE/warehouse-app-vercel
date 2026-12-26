@@ -2983,6 +2983,32 @@
             }
         };
 
+        // รูปจาก iNaturalist (สัญญาอนุญาตเปิด) — [ชื่อ, รูป, หน้าที่มา, ผู้ถ่าย, สัญญาอนุญาต]
+        const MOA_PHOTOS = {"worm": ["หนอนกระทู้", "https://inaturalist-open-data.s3.amazonaws.com/photos/127380304/small.jpeg", "https://www.inaturalist.org/observations/77866574", "Helio Lourencini", "CC-BY"], "fruitworm": ["หนอนเจาะ", "https://inaturalist-open-data.s3.amazonaws.com/photos/58432203/small.jpg", "https://www.inaturalist.org/observations/36914644", "Emanuele Santarelli", "CC-BY-SA"], "aphid": ["เพลี้ยอ่อน", "https://inaturalist-open-data.s3.amazonaws.com/photos/89202276/small.jpg", "https://www.inaturalist.org/observations/55997238", "Jesse Rorabaugh", "CC0"], "hopper": ["เพลี้ยกระโดด", "https://inaturalist-open-data.s3.amazonaws.com/photos/417568380/small.jpeg", "https://www.inaturalist.org/observations/234845667", "余世文", "CC0"], "thrips": ["เพลี้ยไฟ", "https://inaturalist-open-data.s3.amazonaws.com/photos/654925304/small.jpg", "https://www.inaturalist.org/observations/358985540", "Timothy Lindsey", "CC-BY"], "mite": ["ไรแดง", "https://inaturalist-open-data.s3.amazonaws.com/photos/579693641/small.jpg", "https://www.inaturalist.org/observations/320606408", "Wynand Uys", "CC-BY"], "beetle": ["ด้วงหมัด", "https://inaturalist-open-data.s3.amazonaws.com/photos/126576353/small.jpeg", "https://www.inaturalist.org/observations/77406023", "Jeff Niznik", "CC-BY-SA"], "whitefly": ["แมลงหวี่ขาว", "https://inaturalist-open-data.s3.amazonaws.com/photos/216702536/small.jpg", "https://www.inaturalist.org/observations/127631931", "Zinogre", "CC-BY-SA"], "mealy": ["เพลี้ยแป้ง", "https://inaturalist-open-data.s3.amazonaws.com/photos/124202540/small.jpeg", "https://www.inaturalist.org/observations/75907056", "Colin Meurk", "CC-BY-SA"], "anth": ["แอนแทรคโนส", "https://inaturalist-open-data.s3.amazonaws.com/photos/188434842/small.jpg", "https://www.inaturalist.org/observations/111610160", "Alan Rockefeller", "CC-BY"], "downy": ["ราน้ำค้าง", "https://inaturalist-open-data.s3.amazonaws.com/photos/541948694/small.jpg", "https://www.inaturalist.org/observations/300773501", "Robert Hoard", "CC-BY"], "powdery": ["ราแป้ง", "https://inaturalist-open-data.s3.amazonaws.com/photos/725028437/small.jpg", "https://www.inaturalist.org/observations/395410322", "Ryan Donnelly", "CC-BY"], "rust": ["ราสนิม", "https://inaturalist-open-data.s3.amazonaws.com/photos/3212313/small.jpg", "https://www.inaturalist.org/observations/2823368", "Ken-ichi Ueda", "CC-BY"], "blast": ["โรคไหม้", "https://inaturalist-open-data.s3.amazonaws.com/photos/601387256/small.jpg", "https://www.inaturalist.org/observations/331497933", "Shiwen Yu", "CC0"], "spot": ["ใบจุด", "https://inaturalist-open-data.s3.amazonaws.com/photos/201151980/small.jpg", "https://www.inaturalist.org/observations/119015481", "Mark Richman", "CC-BY"], "rootrot": ["รากเน่า/ใบไหม้", "https://inaturalist-open-data.s3.amazonaws.com/photos/339570668/small.jpeg", "https://www.inaturalist.org/observations/193310830", "Alexander Wentworth", "CC-BY"], "canker": ["แคงเกอร์", "https://inaturalist-open-data.s3.amazonaws.com/photos/374097455/small.jpeg", "https://www.inaturalist.org/observations/211624496", "vinicius_s_domingues", "CC-BY"]};
+        const MOA_PICS = {
+            IRAC: {'4A':['aphid','hopper'],'29':['aphid','hopper'],'16':['hopper','whitefly'],'28':['worm','fruitworm'],'5':['worm','thrips'],'6':['mite','worm'],'15':['worm','fruitworm'],'13':['worm','mite'],'3A':['fruitworm','beetle'],'2B':['thrips','worm'],'14':['worm'],'1A':['mealy','worm'],'1B':['aphid','mite'],'23':['mite','mealy'],'21A':['mite'],'11A':['worm']},
+            FRAC: {'M01':['anth','canker'],'M03':['anth','downy'],'M02':['powdery'],'P07':['rootrot'],'3':['spot','rust'],'6':['blast'],'27':['downy','rootrot'],'11':['anth','powdery'],'1':['anth','spot'],'4':['downy','rootrot']}
+        };
+
+        const MOA_INFO = {
+            // [ความเร็ว 1-3, คุมได้ (วัน), พิษต่อคน] — ค่าประมาณ ไม่ใช่ PHI
+            IRAC: {'4A':[3,'10–14','กลาง'],'29':[1,'10–14','ต่ำ'],'16':[1,'14–21','ต่ำ'],'28':[2,'10–21','ต่ำ'],'5':[3,'7–10','ต่ำ'],'6':[2,'7–10','กลาง'],'15':[1,'10–14','ต่ำ'],'13':[2,'7–14','กลาง'],'3A':[3,'5–10','กลาง'],'2B':[2,'10–14','กลาง'],'14':[2,'7–10','กลาง'],'1A':[3,'3–7','สูง'],'1B':[3,'3–10','สูง'],'23':[1,'14–28','ต่ำ'],'21A':[3,'10–21','กลาง'],'11A':[1,'2–5','ต่ำ']},
+            // [การออกฤทธิ์, คุมได้ (วัน)]
+            FRAC: {'M01':['ป้องกันอย่างเดียว','5–7'],'M03':['ป้องกันอย่างเดียว','5–7'],'M02':['ป้องกันเป็นหลัก','5–7'],'P07':['ป้องกัน + รักษา','14–21'],'3':['ป้องกัน + รักษา','7–14'],'6':['ป้องกัน + รักษา','14–21'],'27':['รักษาระยะเริ่มเป็น','3–5'],'11':['ป้องกันเป็นหลัก','10–14'],'1':['ป้องกัน + รักษา','7–14'],'4':['ป้องกัน + รักษา','10–14']}
+        };
+
+        function MoaChips({ sys, code }) {
+            const v = MOA_INFO[sys][code];
+            if (!v) return null;
+            const chip = (t, bg, fg) => <span key={t} style={{background:bg, color:fg || '#fff', borderRadius:'6px', padding:'1px 6px', fontSize:'11px', fontWeight:700}}>{t}</span>;
+            const list = sys === 'IRAC'
+                ? [chip(['ออกฤทธิ์ช้า','ออกฤทธิ์ปานกลาง','ออกฤทธิ์เร็ว'][v[0]-1] + ' ' + '●'.repeat(v[0]) + '○'.repeat(3-v[0]), '#333'),
+                   chip('คุมได้ ~' + v[1] + ' วัน', '#dcebff', '#0b3d7a'),
+                   chip('พิษต่อคน ' + v[2], v[2] === 'สูง' ? '#c62828' : v[2] === 'กลาง' ? '#ffd54f' : '#2e7d32', v[2] === 'กลาง' ? '#222' : '#fff')]
+                : [chip(v[0], '#333'), chip('คุมได้ ~' + v[1] + ' วัน', '#dcebff', '#0b3d7a')];
+            return <div style={{display:'flex', flexWrap:'wrap', gap:'4px', justifyContent:'center', marginTop:'6px'}}>{list}</div>;
+        }
+
         function MoaChart({ items, active, onPick }) {
             const [sys, setSys] = useState('IRAC');
             const chart = MOA_CHART[sys];
@@ -3010,8 +3036,12 @@
                                         <span style={{fontSize: '13px', fontWeight: 700, lineHeight: 1.3}}>{act}</span>
                                     </div>
                                     <div style={{padding: '8px 10px', textAlign: 'center', flex: 1}}>
+                                        <div style={{display: 'flex', justifyContent: 'center', gap: '6px', marginBottom: '6px'}}>
+                                            {(MOA_PICS[sys][code] || []).map(k => <img key={k} src={MOA_PHOTOS[k][1]} alt={MOA_PHOTOS[k][0]} title={MOA_PHOTOS[k][0]} loading="lazy" style={{width: '66px', height: '66px', borderRadius: '50%', objectFit: 'cover', border: '2px solid #ddd'}} />)}
+                                        </div>
                                         <div style={{fontSize: '15px', fontWeight: 700, color: '#111'}}>{target}</div>
                                         <div style={{fontSize: '12px', color: '#666', marginTop: '3px'}}>{chem}</div>
+                                        <MoaChips sys={sys} code={code} />
                                     </div>
                                     <div style={{background: names.length ? '#ffe14d' : '#eee', color: names.length ? '#111' : '#888', padding: '6px 8px', textAlign: 'center', fontSize: '12px', fontWeight: names.length ? 700 : 400}} title={names.join(', ')}>
                                         {names.length ? names.slice(0, 3).join(' · ') + (names.length > 3 ? ' +' + (names.length - 3) + ' อื่นๆ' : '') : 'ไม่พบในข้อมูลร้าน'}
@@ -3021,6 +3051,15 @@
                         })}
                     </div>
                     <div style={{fontSize: '12px', color: 'var(--text-muted)', marginTop: '8px'}}>กดการ์ดเพื่อดูสินค้าในตารางด้านล่าง กดซ้ำเพื่อยกเลิก · ข้อมูลทั่วไปตามกลุ่มสาร ให้ยึดพืชและอัตราใช้ตามฉลาก</div>
+                    <div style={{fontSize: '12px', color: '#b71c1c', fontWeight: 700, marginTop: '4px'}}>“คุมได้” คือฤทธิ์คุมแมลง/โรคโดยประมาณ ไม่ใช่ระยะหยุดพ่นก่อนเก็บเกี่ยว (PHI) — ก่อนเก็บผลผลิตให้ดูฉลากเสมอ</div>
+                    <details style={{fontSize: '12px', marginTop: '6px'}}>
+                        <summary style={{cursor: 'pointer'}}>ที่มารูปภาพ (รูปใช้ประกอบ ไม่ใช้ยืนยันชนิดศัตรูพืช)</summary>
+                        <ul style={{margin: '6px 0 0 18px', padding: 0}}>
+                            {Object.values(MOA_PHOTOS).map(([name, img, page, author, lic]) => (
+                                <li key={img}>{name}: <a href={page} target="_blank" rel="noopener noreferrer">{author} · iNaturalist</a> ({lic.replace('CC-', 'CC ')})</li>
+                            ))}
+                        </ul>
+                    </details>
                 </div>
             );
         }
