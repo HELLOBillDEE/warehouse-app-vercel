@@ -3037,7 +3037,7 @@
 
             const eligible = products
                 .filter(p => p.active_ingredient || p.usage_info || p.restrictions || p.chemical_group || p.mechanism_of_action || p.applicable_crops)
-                .map(p => { const _moa = moaFor(p.active_ingredient); return { ...p, _moa, _eco: ecoFor(_moa), _pest: pestsFor((p.usage_info || '') + ' ' + (p.name || '')) }; });
+                .map(p => { const _moa = p.chemical_group === 'fertilizer' ? [] : moaFor(p.active_ingredient); return { ...p, _moa, _eco: ecoFor(_moa), _pest: pestsFor((p.usage_info || '') + ' ' + (p.name || '')) }; });
             const pestCounts = {};
             eligible.forEach(p => p._pest.cats.forEach(c => { pestCounts[c] = (pestCounts[c] || 0) + 1; }));
 
