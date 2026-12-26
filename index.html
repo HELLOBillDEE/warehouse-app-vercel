@@ -3009,16 +3009,51 @@
             return <div style={{display:'flex', flexWrap:'wrap', gap:'4px', justifyContent:'center', marginTop:'6px'}}>{list}</div>;
         }
 
+        function FlyGuide({ items }) {
+            const names = items.map(p => p.name);
+            const find = (re) => names.filter(n => re.test(n)).join(' · ');
+            const box = (no, color, title, sub, lines, shop) => (
+                <div style={{background: '#fff', borderRadius: '14px', overflow: 'hidden', boxShadow: '0 1px 5px rgba(0,0,0,0.15)', display: 'flex', flexDirection: 'column'}}>
+                    <div style={{background: color, color: '#fff', padding: '6px 12px', display: 'flex', gap: '10px', alignItems: 'center'}}>
+                        <span style={{fontSize: '28px', fontWeight: 800}}>{no}</span>
+                        <span style={{fontWeight: 700}}>{title}<br /><span style={{fontSize: '12px', fontWeight: 400}}>{sub}</span></span>
+                    </div>
+                    <ul style={{margin: '8px 10px 8px 26px', padding: 0, fontSize: '14px', lineHeight: 1.6, flex: 1}}>{lines.map(l => <li key={l}>{l}</li>)}</ul>
+                    {shop && <div style={{background: '#ffe14d', padding: '6px 8px', fontSize: '12px', fontWeight: 700, textAlign: 'center'}}>{shop}</div>}
+                </div>
+            );
+            return (
+                <div>
+                    <div style={{display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap', marginBottom: '10px'}}>
+                        <img src="https://inaturalist-open-data.s3.amazonaws.com/photos/604721601/medium.jpg" alt="แมลงวันทอง" style={{width: '110px', height: '110px', borderRadius: '50%', objectFit: 'cover'}} />
+                        <div>
+                            <div style={{fontSize: '20px', fontWeight: 800}}>กำจัดแมลงวันทอง — ทำ 3 อย่างพร้อมกัน</div>
+                            <div style={{fontSize: '12px', color: '#666'}}>รูป: <a href="https://www.inaturalist.org/observations/333124957" target="_blank" rel="noopener noreferrer">sucker69420 · iNaturalist</a> (CC BY)</div>
+                        </div>
+                    </div>
+                    <div style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '10px'}}>
+                        {box('1', '#b8352a', 'เหยื่อพิษ', 'ฆ่าทั้งตัวผู้และตัวเมีย', ['ยีสต์โปรตีน 200 ซีซี', 'มาลาไทออน 83% 50 ซีซี', 'น้ำ 4.75 ลิตร', 'พ่นเป็นจุดใต้ทรงพุ่ม ไม่โดนผล', 'พ่นตอนเช้า ทุก 7 วัน เริ่มก่อนผลสุก'], find(/เอรามอล/))}
+                        {box('2', '#c2660a', 'กับดักล่อ', 'ได้เฉพาะตัวผู้', ['เมทิลยูจินอล ผสมยาฆ่าแมลง', 'แขวนรอบสวน', 'เติมสารล่อทุก 10–15 วัน', 'แมลงวันแตงไม่เข้า ต้องใช้คิวลัวร์'], find(/แมลงว[ัั][นบ]ทอง|แมลงวัลทอง/))}
+                        {box('3', '#35801c', 'ตัดวงจร', 'หนอนอยู่ในผล', ['เก็บผลร่วง ผลเน่า ใส่ถุงดำมัดปาก ตากแดด', 'ห่อผลถ้าทำได้', 'ทำพร้อมกันทั้งสวนและสวนข้างเคียง'], '')}
+                    </div>
+                    <div style={{fontSize: '12px', color: '#b71c1c', fontWeight: 700, marginTop: '8px'}}>เช็กฉลากว่าใช้กับพืชนั้นได้ และหยุดพ่นก่อนเก็บเกี่ยวตามฉลาก · มาลาไทออนพิษสูงต่อผึ้ง สวมถุงมือและหน้ากาก</div>
+                    <div style={{fontSize: '12px', color: '#666', marginTop: '4px'}}>อัตราเหยื่อคำนวณจากสัดส่วน โปรตีน 4 : ยา 1 : น้ำ 95 ของ<a href="https://www.thaipr.net/general/3330461" target="_blank" rel="noopener noreferrer">กรมส่งเสริมการเกษตร</a></div>
+                </div>
+            );
+        }
+
         function MoaChart({ items, active, onPick }) {
             const [sys, setSys] = useState('IRAC');
-            const chart = MOA_CHART[sys];
+            const chart = MOA_CHART[sys === 'FLY' ? 'IRAC' : sys];
             return (
                 <div style={{marginBottom: '18px'}}>
                     <div style={{display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '8px'}}>
                         {Object.keys(MOA_CHART).map(k => (
                             <button key={k} type="button" onClick={() => setSys(k)} style={{width: 'auto', padding: '8px 18px', borderRadius: '999px', border: '1px solid var(--border)', cursor: 'pointer', fontWeight: 700, background: sys === k ? '#1d1d1d' : '#fff', color: sys === k ? '#fff' : '#1d1d1d'}}>{k} · {MOA_SYS_STYLE[k].label}</button>
                         ))}
+                        <button type="button" onClick={() => setSys('FLY')} style={{width: 'auto', padding: '8px 18px', borderRadius: '999px', border: '1px solid var(--border)', cursor: 'pointer', fontWeight: 700, background: sys === 'FLY' ? '#1d1d1d' : '#fff', color: sys === 'FLY' ? '#fff' : '#1d1d1d'}}>🪰 แมลงวันทอง</button>
                     </div>
+                    {sys === 'FLY' ? <FlyGuide items={items} /> : <React.Fragment>
                     <div style={{fontSize: '18px', fontWeight: 700, marginBottom: '6px'}}>{chart.title}</div>
                     <div style={{display: 'flex', gap: '14px', flexWrap: 'wrap', fontSize: '13px', marginBottom: '10px'}}>
                         {chart.legend.map(([c, t]) => (<span key={c}><span style={{display: 'inline-block', width: '14px', height: '14px', borderRadius: '4px', background: CHART_COLOR[c], marginRight: '5px', verticalAlign: '-2px'}} />{t}</span>))}
@@ -3060,6 +3095,7 @@
                             ))}
                         </ul>
                     </details>
+                    </React.Fragment>}
                 </div>
             );
         }
