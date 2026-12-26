@@ -369,6 +369,91 @@
             return <span className="badge" style={{background: st.bg, color: st.color, marginRight: '4px', display: 'inline-block'}} title={m.sys + ' ' + m.code + ' — ' + m.group + ': ' + m.moa}>{m.sys} {m.code}</span>;
         }
 
+        // ผังกลุ่มยาแบบการ์ด (อ่านง่าย) — รายชื่อสินค้าดึงจากข้อมูลจริง กดการ์ดเพื่อกรองตาราง
+        const CHART_COLOR = { nerve: '#c2660a', muscle: '#8e3a8c', growth: '#35801c', energy: '#0b7a50', feed: '#866000', gut: '#1275a8', low: '#35801c', mid: '#c2660a', high: '#b8352a' };
+        const MOA_CHART = {
+            IRAC: {
+                title: 'ยาแมลง (IRAC) — ดื้อยาแล้วให้เปลี่ยนเลข',
+                legend: [['nerve', 'ประสาท (ไว)'], ['muscle', 'กล้ามเนื้อ'], ['growth', 'การเจริญเติบโต (ช้า)'], ['energy', 'พลังงาน'], ['feed', 'การดูดกิน'], ['gut', 'ทางเดินอาหาร']],
+                cards: [
+                    ['4A', 'nerve', 'หยุดดูด อัมพาต', 'เพลี้ยอ่อน เพลี้ยกระโดด', 'อิมิดาโคลพริด · ไทอะมีทอกแซม'],
+                    ['29', 'feed', 'หยุดดูด อดตาย', 'เพลี้ยอ่อน เพลี้ยจักจั่น', 'ฟลอนิคามิด'],
+                    ['16', 'growth', 'ลอกคราบไม่ได้', 'เพลี้ยกระโดด แมลงหวี่ขาว (ตัวอ่อน)', 'บูโพรเฟซิน'],
+                    ['28', 'muscle', 'กล้ามเนื้อค้าง หยุดกิน', 'หนอนแทบทุกชนิด', 'คลอแรนทรานิลิโพรล · ฟลูเบนไดอะไมด์'],
+                    ['5', 'nerve', 'ตัวสั่น หยุดกิน', 'หนอน เพลี้ยไฟ', 'สไปนีโทแรม'],
+                    ['6', 'nerve', 'อัมพาต ตัวอ่อนปวกเปียก', 'ไร หนอนชอนใบ หนอน', 'อะบาเมกติน · อีมาเมกติน'],
+                    ['15', 'growth', 'ลอกคราบแล้วตาย', 'หนอนผีเสื้อ', 'ลูเฟนนูรอน · ไดฟลูเบนซูรอน'],
+                    ['13', 'energy', 'หมดพลังงาน', 'หนอนดื้อยา ไร', 'คลอร์ฟีนาเพอร์'],
+                    ['3A', 'nerve', 'น็อกทันที', 'หนอน ด้วง แมลงบินและคลาน', 'ไซเพอร์เมทริน'],
+                    ['2B', 'nerve', 'ชักจนตาย', 'เพลี้ยไฟ หนอนกอ ปลวก', 'ฟิโพรนิล'],
+                    ['14', 'nerve', 'อัมพาต หยุดกิน', 'หนอนกอ หนอนม้วนใบ', 'คาร์แทปไฮโดรคลอไรด์'],
+                    ['1A', 'nerve', 'ชัก อัมพาต', 'เพลี้ย หนอน แมลงในดิน', 'คาร์บาเมต เช่น เบนฟูราคาร์บ'],
+                    ['1B', 'nerve', 'ชัก อัมพาต (พิษสูง)', 'แมลงปากดูด หนอน ไร', 'ออร์กาโนฟอสเฟต'],
+                    ['23', 'growth', 'ไม่โต ไข่ไม่ฟัก', 'ไร เพลี้ยแป้ง', 'สไปโรไดโคลเฟน'],
+                    ['21A', 'energy', 'หายใจไม่ได้', 'ไรแดง ไรขาว', 'ไพริดาเบน'],
+                    ['11A', 'gut', 'ลำไส้พัง หยุดกิน', 'หนอน (ต้องกินเข้าไป)', 'บีที']
+                ]
+            },
+            FRAC: {
+                title: 'ยาโรคพืช (FRAC) — เขียว ดื้อยาก / แดง ดื้อง่าย',
+                legend: [['low', 'ดื้อยาก ใช้เป็นฐาน'], ['mid', 'ดื้อปานกลาง'], ['high', 'ดื้อง่าย ผสมกับ M และไม่พ่นติดกันเกิน 2 ครั้ง']],
+                cards: [
+                    ['M01', 'low', 'เคลือบป้องกัน', 'แอนแทรคโนส ใบจุด แบคทีเรีย', 'คอปเปอร์'],
+                    ['M03', 'low', 'เคลือบป้องกัน', 'แอนแทรคโนส ราน้ำค้าง', 'แมนโคเซบ'],
+                    ['M02', 'low', 'เคลือบป้องกัน', 'ราแป้ง', 'กำมะถัน'],
+                    ['P07', 'low', 'ปลุกภูมิพืช', 'รากเน่า โคนเน่า', 'ฟอสอีทิล-อะลูมิเนียม'],
+                    ['3', 'mid', 'หยุดเส้นใย', 'แอนแทรคโนส ใบจุด ราสนิม', 'ไดฟีโน · โพรพิโคนาโซล · โพรคลอราซ'],
+                    ['6', 'mid', 'หยุดสร้างเยื่อเซลล์', 'โรคไหม้ข้าว', 'ไอโซโพรไทโอเลน'],
+                    ['27', 'mid', 'หยุดระยะเริ่มเข้าทำลาย', 'ราน้ำค้าง ใบไหม้', 'ไซมอกซานิล (สูตรผสม M03)'],
+                    ['11', 'high', 'สปอร์ไม่งอก', 'แอนแทรคโนส ราแป้ง กาบใบแห้ง', 'อะซอกซี · ไพราโคลสโตรบิน'],
+                    ['1', 'high', 'หยุดแบ่งเซลล์', 'แอนแทรคโนส โรคเน่า', 'คาร์เบนดาซิม'],
+                    ['4', 'high', 'หยุดสร้าง RNA', 'ราน้ำค้าง ไฟทอฟธอรา', 'เมทาแลกซิล']
+                ]
+            }
+        };
+
+        function MoaChart({ items, active, onPick }) {
+            const [sys, setSys] = useState('IRAC');
+            const chart = MOA_CHART[sys];
+            return (
+                <div style={{marginBottom: '18px'}}>
+                    <div style={{display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '8px'}}>
+                        {Object.keys(MOA_CHART).map(k => (
+                            <button key={k} type="button" onClick={() => setSys(k)} style={{width: 'auto', padding: '8px 18px', borderRadius: '999px', border: '1px solid var(--border)', cursor: 'pointer', fontWeight: 700, background: sys === k ? '#1d1d1d' : '#fff', color: sys === k ? '#fff' : '#1d1d1d'}}>{k} · {MOA_SYS_STYLE[k].label}</button>
+                        ))}
+                    </div>
+                    <div style={{fontSize: '18px', fontWeight: 700, marginBottom: '6px'}}>{chart.title}</div>
+                    <div style={{display: 'flex', gap: '14px', flexWrap: 'wrap', fontSize: '13px', marginBottom: '10px'}}>
+                        {chart.legend.map(([c, t]) => (<span key={c}><span style={{display: 'inline-block', width: '14px', height: '14px', borderRadius: '4px', background: CHART_COLOR[c], marginRight: '5px', verticalAlign: '-2px'}} />{t}</span>))}
+                    </div>
+                    <div style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(165px, 1fr))', gap: '10px'}}>
+                        {chart.cards.map(([code, color, act, target, chem]) => {
+                            const key = sys + '|' + code;
+                            const names = items.filter(p => p._moa.some(m => moaKey(m) === key)).map(p => p.name);
+                            const on = active === key;
+                            return (
+                                <div key={key} role="button" tabIndex={0} onClick={() => names.length && onPick(on ? '' : key)} onKeyDown={(e) => { if (e.key === 'Enter' && names.length) onPick(on ? '' : key); }}
+                                    style={{background: '#fff', borderRadius: '14px', overflow: 'hidden', display: 'flex', flexDirection: 'column', cursor: names.length ? 'pointer' : 'default', boxShadow: on ? '0 0 0 3px #1d1d1d' : '0 1px 5px rgba(0,0,0,0.15)'}}>
+                                    <div style={{background: CHART_COLOR[color], color: '#fff', padding: '4px 10px', display: 'flex', alignItems: 'center', gap: '8px'}}>
+                                        <span style={{fontSize: '28px', fontWeight: 800}}>{code}</span>
+                                        <span style={{fontSize: '13px', fontWeight: 700, lineHeight: 1.3}}>{act}</span>
+                                    </div>
+                                    <div style={{padding: '8px 10px', textAlign: 'center', flex: 1}}>
+                                        <div style={{fontSize: '15px', fontWeight: 700, color: '#111'}}>{target}</div>
+                                        <div style={{fontSize: '12px', color: '#666', marginTop: '3px'}}>{chem}</div>
+                                    </div>
+                                    <div style={{background: names.length ? '#ffe14d' : '#eee', color: names.length ? '#111' : '#888', padding: '6px 8px', textAlign: 'center', fontSize: '12px', fontWeight: names.length ? 700 : 400}} title={names.join(', ')}>
+                                        {names.length ? names.slice(0, 3).join(' · ') + (names.length > 3 ? ' +' + (names.length - 3) + ' อื่นๆ' : '') : 'ไม่พบในข้อมูลร้าน'}
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                    <div style={{fontSize: '12px', color: 'var(--text-muted)', marginTop: '8px'}}>กดการ์ดเพื่อดูสินค้าในตารางด้านล่าง กดซ้ำเพื่อยกเลิก · ข้อมูลทั่วไปตามกลุ่มสาร ให้ยึดพืชและอัตราใช้ตามฉลาก</div>
+                </div>
+            );
+        }
+
         function ChemicalCheck({ products, stock, locations }) {
             const [search, setSearch] = useState('');
             const [groupFilter, setGroupFilter] = useState('');
@@ -377,6 +462,7 @@
             const [ecoFilter, setEcoFilter] = useState('');
             const [grouped, setGrouped] = useState(true);
             const [expanded, setExpanded] = useState({});
+            const [showChart, setShowChart] = useState(false);
 
             const eligible = products
                 .filter(p => p.active_ingredient || p.usage_info || p.restrictions || p.chemical_group || p.mechanism_of_action || p.applicable_crops)
@@ -449,6 +535,10 @@
                     <div style={{color: 'var(--text-muted)', fontSize: '13px', marginBottom: '14px'}}>
                         แสดงเฉพาะสินค้าที่มีข้อมูลสารเคมี/สรรพคุณ/ข้อจำกัดการใช้ — ใช้ค้นหายาที่ใช้สารตัวเดียวกันเพื่อหาสินค้าทดแทน
                     </div>
+                    <button type="button" onClick={() => setShowChart(!showChart)} style={{width: 'auto', padding: '10px 18px', borderRadius: '10px', border: 'none', background: '#ffe14d', color: '#111', fontWeight: 700, cursor: 'pointer', marginBottom: '12px'}}>
+                        {showChart ? '▲ ซ่อนผังกลุ่มยา' : '📊 ดูผังกลุ่มยา (อ่านง่าย)'}
+                    </button>
+                    {showChart && <MoaChart items={eligible} active={moaFilter} onPick={(k) => { setSearch(''); setGroupFilter(''); setPestFilter(''); setEcoFilter(''); setMoaFilter(k); }} />}
                     <div className="grid-3" style={{marginBottom: '10px', maxWidth: '900px'}}>
                         <input type="text" placeholder="ค้นหา (ชื่อ/รหัส/ชื่อทางการ/สรรพคุณ/รหัสกลุ่ม เช่น 3A, 11)..." value={search} onChange={(e) => setSearch(e.target.value)} />
                         <select value={groupFilter} onChange={(e) => setGroupFilter(e.target.value)}>
