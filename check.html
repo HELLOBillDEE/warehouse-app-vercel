@@ -1012,13 +1012,13 @@
             fosetyl: /ฟอสอีทิล|ฟอสเอทิล|fosetyl|ฟอสโฟนิ|ฟอสฟอนิ|phosphon|phosphorous/i,
             sulfur: /กำมะถัน(?!.*\(Zn\))|ซัลเฟอร์|sulfur(?!on)(?!.*\(Zn\))/i,
             oil: /ปิโตรเลียม|petroleum|ไวต์ออยล์|ไวท์ออยล์|white oil|mineral oil/i,
-            sticker: /จับใบ|สารเสริมประสิทธิภาพ|surfactant/i,
+            sticker: /จับใบ|สารลดแรงตึงผิว|surfactant/i,
             captan: /แคปแทน|captan|คลอโรทาโล|chlorothalonil/i,
             lime: /ปูนขาว|แคลเซียมไฮดรอกไซด์|calcium hydroxide/i,
             opcarb: /คลอร์ไพริ|โพรฟีโน|โปรฟีโน|มาลาไท|ไดอะซินอน|โพรไทโอฟอส|ไตรอะโซฟอส|โอเมโทเอต|คาร์บาริล|คาร์โบซัลแฟน|ฟีโนบูคาร์บ|เมโทมิล|profenofos|malathion|diazinon|carbaryl|fenobucarb|carbosulfan|prothiofos/i,
             calcium: /แคลเซียม|แคลเซี่ยม|แคลโบ|คาโกล|calcium/i,
             sulphos: /ซัลเฟต|ฟอสเฟต|sulph?ate|phosphate|0-52-34|0-46-30|12-61-0|0-0-50|21-0-0/i,
-            bioF: /ไตรโค|trichoderma|บิวเวอ|บูเวอ|beauveria|เมตาไรเซียม|metarhizium/i,
+            bioF: /ไตรโคเดอ|trichoderma|บิวเวอ|บูเวอ|beauveria|เมตาไรเซียม|metarhizium/i,
             bioB: /บาซิลลัส|บีที|thuringiensis|bacillus|เอ็นพีวี|NPV/i,
             npSU: /นิโคซัลฟูรอน|nicosulfuron|โพรพานิล|propanil/i
         };
@@ -1026,13 +1026,15 @@
         function mixKinds(p) {
             const t = mixText(p), k = {};
             Object.entries(MIX_KIND).forEach(([n, re]) => { if (re.test(t)) k[n] = true; });
-            if (p.chemical_group === 'herbicide' || mixMoa(p).some(m => m.key.startsWith('HRAC'))) k.herb = true;
-            if (k.sticker) delete k.herb;
+            // ชุดยาหญ้าที่แถมสารจับใบ ต้องนับเป็นยาหญ้า ส่วนสารจับใบเดี่ยวๆ ไม่ใช่
+            if (p.chemical_group === 'herbicide' || mixMoa(p).some(m => m.key.startsWith('HRAC'))) { k.herb = true; delete k.sticker; }
+            else if (k.sticker) delete k.herb;
             k.fungi = p.chemical_group === 'fungicide';
             k.data = !!(p.active_ingredient || '').trim() || !!k.sticker || /\d+-\d+-\d+/.test(p.name);
             return k;
         }
-        const mixMoa = (p) => { const t = moaNorm(p.active_ingredient || ''); return MOA_INDEX.map(e => ({ key: e.sys + ' ' + e.code, ai: e.names.filter(n => n && t.includes(n)) })).filter(e => e.ai.length); };
+        // ตัดชื่อที่ซ้อนอยู่ในชื่อที่ยาวกว่า เช่น เพอร์เมทริน ใน ไซเพอร์เมทริน
+        const mixMoa = (p) => { const t = moaNorm(p.active_ingredient || ''); const l = MOA_INDEX.map(e => ({ key: e.sys + ' ' + e.code, ai: e.names.filter(n => n && t.includes(n)) })); const every = l.flatMap(e => e.ai); return l.map(e => ({ key: e.key, ai: e.ai.filter(n => !every.some(o => o !== n && o.includes(n) && t.split(o).join(' ').indexOf(n) < 0)) })).filter(e => e.ai.length); };
         // คืน [ระดับ 2=ห้าม 1=ระวัง, เหตุผล]
         function mixPair(a, b) {
             const x = mixKinds(a), y = mixKinds(b), out = [];
@@ -1059,7 +1061,7 @@
         // ลำดับใส่ถัง: ผง/เม็ด → น้ำข้น SC → สารละลาย → น้ำมัน EC → สารจับใบ
         function mixOrder(p) {
             const t = mixText(p);
-            if (MIX_KIND.sticker.test(t)) return [6, 'สารจับใบ'];
+            if (mixKinds(p).sticker) return [6, 'สารจับใบ'];
             if (MIX_KIND.oil.test(t)) return [5, 'ออยล์'];
             const m = t.match(/(?:^|[^A-Za-z])(WP|WG|SG|SP|DF|SC|FS|ZC|SL|EC|EW|OD)(?![A-Za-z])/);
             const f = m ? m[1] : /เกล็ด|ผง/.test(t) ? 'WP' : '';
