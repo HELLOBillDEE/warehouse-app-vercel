@@ -3608,6 +3608,7 @@
         // คืน [ระดับ 2=ห้าม 1=ระวัง, เหตุผล]
         function mixPair(a, b) {
             const x = mixKinds(a), y = mixKinds(b), out = [];
+            if ([a, b].some(p => /ไม่ใช่ยาพ่นพืช/.test(p.restrictions || ''))) out.push([2, 'มีขวดที่ไม่ใช่ยาพ่นพืช (ใช้กับแมลงรอบบ้าน) ห้ามผสมลงถังพ่นพืช']);
             const both = (m, n) => (x[m] && y[n]) || (y[m] && x[n]);
             const other = (m) => (x[m] ? y : x);
             if (x.herb !== y.herb && !(x.herb ? y : x).sticker) out.push([2, 'ยาฆ่าหญ้าห้ามผสมกับยาแมลง ยาโรค หรือปุ๋ยที่จะพ่นใส่พืช พืชเสียหายได้']);
@@ -3696,7 +3697,7 @@
             const shop = (re, weed) => {
                 const seen = {};
                 const info = {};
-                items.filter(p => p.chemical_group !== 'fertilizer' && (weed ? (!p.chemical_group || p.chemical_group === 'herbicide') : p.chemical_group !== 'herbicide') && re.test(p.active_ingredient || '') && !/\(Zn\)/.test(p.active_ingredient || ''))
+                items.filter(p => p.chemical_group !== 'fertilizer' && (weed ? (!p.chemical_group || p.chemical_group === 'herbicide') : p.chemical_group !== 'herbicide') && re.test(p.active_ingredient || '') && !/\(Zn\)/.test(p.active_ingredient || '') && !/ไม่ใช่ยาพ่นพืช/.test(p.restrictions || ''))
                     .forEach(p => { const n = p.name.replace(/\s*[\d./]+\s*(ml|cc|l|g|kg|ซีซี|มล\.?|ลิตร|กรัม|กก\.?)(?![a-z])\.?/gi, '').trim(); seen[n] = seen[n] || inStock.has(p.id); info[n] = info[n] || p.active_ingredient || ''; });
                 return Object.entries(seen).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([n, has]) => [n, has, info[n]]);
             };
