@@ -3056,12 +3056,14 @@
             chl: ['คลอแรนทรานิลิโพรล (28)', /คลอแรน|chlorantra/i], spn: ['สไปนีโทแรม / สปินโนแซด (5)', /สไปน[ีิ]โท|สปินโนแซด|spineto|spinosad/i], cfp: ['คลอร์ฟีนาเพอร์ (13)', /คลอร์ฟีนาเพอร์|chlorfenapyr/i], ema: ['อีมาเมกติน (6)', /อีมาเม|emamectin/i],
             imi: ['อิมิดาโคลพริด / ไดโนทีฟูแรน / ไทอะมีทอกแซม (4A)', /อิมิดาโคล|ไดโนที|ไทอะมีทอก|imidacl|dinotef|thiametho/i], flo: ['ฟลอนิคามิด (29)', /ฟลอนิค|flonicamid/i], bup: ['บูโพรเฟซิน (16)', /บูโพรเฟ|buprofezin/i],
             aba: ['อะบาเมกติน (6)', /อะบาเมก|abamectin/i], pyr: ['ไพริดาเบน (21A)', /ไพริดาเบน|pyridaben/i], sul: ['กำมะถัน (M02)', /กำมะถัน|ซัลเฟอร์|sulfur(?!on)/i], cyp: ['ไซเพอร์เมทริน (3A)', /ไซเพอร์เมทริน|cypermethrin/i], mal: ['มาลาไทออน (1B)', /มาลาไทออน|malathion/i], meu: ['เมทิลยูจินอล (สารล่อ)', /เมทิลยูจ|methyl eugenol/i],
+            luf: ['ลูเฟนนูรอน / ฟลูเฟนนอกซูรอน (15)', /ลูเฟน|ฟลูเฟนนอก|lufenu|flufenox/i], fip: ['ฟิโพรนิล (2B)', /ฟิโพรนิล|ฟิโฟรนิล|fipronil/i], bcf: ['เบตา-ไซฟลูทริน (3A)', /ไซฟลูทริน|cyfluthrin/i],
             dif: ['ไดฟีโนโคนาโซล ± อะซอกซีสโตรบิน (3+11)', /ไดฟีโน|difeno/i, /ไดฟีโน|อะซอกซี/], azo: ['อะซอกซีสโตรบิน / ไพราโคลสโตรบิน (11)', /อะซอกซี|ไพราโคล|azoxy|pyraclos/i], man: ['แมนโคเซบ / โพรพิเนบ (M03)', /แมนโคเซบ|โพรพิเนบ|mancozeb|propineb/i], cop: ['คอปเปอร์ (M01)', /คอปเปอร์|คอปเพอร์|copper/i], met: ['เมทาแลกซิล (4)', /เมทาแลกซิล|metalaxyl/i], fos: ['ฟอสอีทิล / กรดฟอสโฟนิก (P07)', /ฟอสอีทิล|ฟอสโฟ|ฟอสฟอ|fosetyl|phosph(on|or)/i], cym: ['ไซมอกซานิล (27)', /ไซมอกซานิล|cymoxanil/i], tri: ['โพรพิโคนาโซล / เฮกซะโคนาโซล (3)', /โพรพิโคนา|เฮกซะโคนา|ทีบูโคนา|propicona|hexacona|tebucona/i], bla: ['ไอโซโพรไทโอเลน (6) / ไตรไซคลาโซล', /ไอโซโพรไทโอ|ไตรไซคลา|isoprothio|tricyclaz/i]
         };
         // [หมวด, คำที่ใช้จับอาการ, หัวข้อ, ให้สังเกต, [ตัวเลือกสาร], ข้อควรระวัง, เฉพาะพืช]
         const SYM_RULES = [
             ['bug', /หนอน(?!ชอน)|เจาะผล|เจาะฝัก|ใบแหว่ง|ใบพรุน|กัดกินใบ|กินยอด/, 'หนอนกัดกินใบ / เจาะผล', 'พลิกใต้ใบ ดูไข่และหนอนตัวเล็ก พ่นตอนเย็น', [R.chl, R.spn, R.cfp, R.ema], 'ใช้ตัวใดตัวหนึ่ง พ่นซ้ำให้สลับเลขกลุ่ม'],
-            ['bug', /หนอนชอนใบ|ชอนใบ|ทางขาว/, 'หนอนชอนใบ', 'เห็นทางคดเคี้ยวสีขาวบนใบ', [R.aba, R.ema], 'เด็ดใบที่เป็นมากทิ้ง'],
+            ['bug', /ชอนใบ|ทางขาว|ทางคดเคี้ยว/, 'หนอนแมลงวันชอนใบ (รอยเป็นเส้น)', 'เส้นคดเคี้ยวสีขาวบนใบ พบทำลายใบ (พริก มะเขือเทศ ผัก ดาวเรือง) · เด็ดใบที่ถูกทำลายเผาหรือฝังลึก 50 ซม. ขึ้นไป · ใช้บีทีหรือเชื้อราเมตาไรเซียมได้ พ่นช่วงบ่าย 2–4 โมง', [R.aba, R.imi, R.fip, R.bcf], 'ใช้ตามอัตราบนฉลาก สลับกลุ่มยา', undefined, 'AGA AGRO (ดาวเรืองมือโปร), คิวยีลด์'],
+            ['bug', /ชอนใบ|รอยแผ่|ใบอ่อนบิด/, 'หนอนผีเสื้อชอนใบ (รอยแผ่กว้าง)', 'รอยแผ่กว้าง พบที่ใบ ยอด ผล (มะเขือเทศ) · ในส้มและมังคุดระบาดช่วงแตกใบอ่อน ใบบิดเบี้ยว แคระแกร็น · สำรวจแปลง และอนุรักษ์ตัวห้ำตัวเบียน · มังคุดเมื่อระบาดเกิน 30%: ฟลูเฟนนอกซูรอน 5% EC 6 มล. หรือ อิมิดาโคลพริด 10% SL 8 มล. ต่อน้ำ 20 ลิตร ผสมสารจับใบ', [R.luf, R.imi, R.ema, R.spn, R.chl], 'อัตราข้างบนเป็นคำแนะนำสำหรับมังคุด พืชอื่นดูฉลาก', undefined, 'ศูนย์ส่งเสริมเทคโนโลยีการเกษตรด้านอารักขาพืช จ.ชลบุรี ฉบับ 1/2568, คิวยีลด์'],
             ['bug', /เพลี้ยอ่อน|เพลี้ยกระโดด|จักจั่น|แมลงหวี่ขาว|เพลี้ย(?!ไฟ|แป้ง)|ใบเหนียว|ราดำ/, 'เพลี้ยอ่อน เพลี้ยกระโดด แมลงหวี่ขาว', 'ดูใต้ใบและยอดอ่อน', [R.imi, R.flo, R.bup], 'กลุ่ม 4A พิษต่อผึ้ง เลี่ยงช่วงดอกบาน'],
             ['bug', /เพลี้ยแป้ง|ปุยขาว/, 'เพลี้ยแป้ง', 'ปุยขาวตามข้อและใต้ใบ มักมีมดมาด้วย', [R.imi, R.bup], 'ตัดส่วนที่เป็นมากทิ้ง'],
             ['bug', /เพลี้ยไฟ|หงิกขึ้น|งอขึ้น|ใบหงิก|ยอดหงิก|ผิวกร้าน/, 'ใบหงิกงอขึ้น อาจเป็นเพลี้ยไฟ', 'เคาะยอดบนกระดาษขาว จะเห็นตัวเล็กเรียววิ่ง', [R.spn, R.imi], 'พ่นเย็น ให้โดนยอด สลับกลุ่ม'],
@@ -3075,7 +3077,7 @@
             ['dis', /ราน้ำค้าง|เหลืองเป็นเหลี่ยม|ขนใต้ใบ/, 'ราน้ำค้าง', 'แผลเหลืองเป็นเหลี่ยม ใต้ใบมีขุยรา', [R.met, R.cym, R.man], 'ใช้ผสมแมนโคเซบ ไม่พ่นตัวเดิมซ้ำเกิน 2 ครั้ง'],
             ['dis', /รากเน่า|โคนเน่า|ต้นเหี่ยว|เหี่ยว|หัวเน่า/, 'รากเน่า โคนเน่า', 'ขุดดูราก ถ้าเน่าดำเป็นเชื้อรา ถ้าตัดลำต้นแช่น้ำมีเมือกขาวเป็นแบคทีเรีย', [R.met, R.fos], 'ระบายน้ำ ถอนต้นที่เป็นหนักทิ้ง'],
             ['dis', /เน่าเละ|เหม็น|ฉ่ำน้ำ|ขอบใบทอง|แบคทีเรีย/, 'เน่าเละ / โรคจากแบคทีเรีย', 'ฉ่ำน้ำ มีเมือก กลิ่นเหม็น', [R.cop], 'ยาเชื้อราส่วนใหญ่ไม่ได้ผล คอปเปอร์ช่วยป้องกันได้บางส่วน'],
-            ['dis', /ใบด่าง|ด่างเหลือง|ไวรัส|ใบหงิก/, 'อาจเป็นไวรัส (ไม่มียารักษา)', 'ใบด่างเขียวสลับเหลือง ต้นแคระ', [], 'ถอนต้นที่เป็นทิ้ง และคุมเพลี้ย/แมลงหวี่ขาวที่เป็นพาหะ']
+            ['dis', /ใบด่าง|ด่างเหลือง|ไวรัส|ใบหงิก|หงิกเหลือง|จุดวงแหวน|เส้นใบเหลือง/, 'อาจเป็นไวรัส (ไม่มียารักษา)', 'อาการเริ่มที่ใบอ่อนหรือยอดก่อน · ใบด่าง (มันสำปะหลัง) · หงิกเหลือง (พริก) · จุดวงแหวน (มะละกอ) · หงิกงอ (ข้าว) · เส้นใบเหลือง (กระเจี๊ยบเขียว) · อาการคล้ายขาดธาตุอาหาร พิษสารเคมี หรือไรและแมลงได้', [R.imi, R.flo, R.spn], 'ยาข้างบนใช้ฆ่าแมลงพาหะ (เพลี้ยอ่อน เพลี้ยไฟ แมลงหวี่ขาว เพลี้ยแป้ง) ไม่ได้รักษาไวรัส · ถอนต้นที่เป็นทิ้ง', undefined, 'กองส่งเสริมการอารักขาพืชและจัดการดินปุ๋ย กรมส่งเสริมการเกษตร'],
         ];
         const W = (name, re, groupRe) => [name, re, groupRe];
         const atz = W('อะทราซีน (5)', /อ[ะา]ทราซีน|atrazine/i), ame = W('อะมีทรีน (5)', /อ[ะา]มีทรีน|ametryn/i), hex = W('เฮกซะซิโนน ± ไดยูรอน (5)', /ซิโนน|hexazinone/i, /ซิโนน|ไดยูรอน/), pdm = W('เพนดิเมทาลิน (3)', /เพนดิเม|pendimeth/i), d24 = W('2,4-ดี (4)', /2,4-ดี|2,4-d|24ดี/i), hal = W('ฮาโลซัลฟูรอน (2)', /ฮาโลซัล|halosul/i), ben = W('เบนทาโซน (6)', /เบนทาโซน|bentazon/i), qui = W('ควิซาโลฟอป (1)', /ควิซาโล|quizalo/i), ala = W('อะลาคลอร์ (15)', /อะลาคลอร์|alachlor/i), ace = W('อะซีโทคลอร์ (15)', /อะซีโทคลอร์|acetochlor/i), but = W('บิวทาคลอร์ (15)', /บิวทาคลอร์|butachlor/i), oxd = W('ออกซาไดอะซอน (14)', /ออกซาไดอะ|oxadiazon/i), oxf = W('ออกซีฟลูออร์เฟน (14)', /ซีฟลู|oxyfluor/i), flu = W('ฟลูมิออกซาซิน (14)', /ฟลูมิออก|flumiox/i), fen = W('ฟีโนซาพรอป (1) ใช้สูตรสำหรับข้าว', /ฟีโนซาพรอป|fenoxaprop/i), bis = W('บิสไพริแบก (2)', /บิสไพริ|bispyrib/i), mes = W('มีโซไตรโอน (27)', /มีโซไตร|mesotrione/i),
@@ -3091,6 +3093,8 @@
         const SYM_WEED_PHOTOS = [[], [["หญ้าข้าวนก", "https://inaturalist-open-data.s3.amazonaws.com/photos/92151225/medium.jpeg", "https://www.inaturalist.org/observations/57754236", "Zihao Wang", "CC-BY"], ["หญ้าปากควาย", "https://inaturalist-open-data.s3.amazonaws.com/photos/162853835/medium.jpeg", "https://www.inaturalist.org/observations/97877002", "Rafael Medina", "CC-BY"], ["หญ้าตีนกา", "https://inaturalist-open-data.s3.amazonaws.com/photos/559002111/medium.jpg", "https://www.inaturalist.org/observations/309759851", "Duarte Frade", "CC-BY"]], [["ผักโขม", "https://inaturalist-open-data.s3.amazonaws.com/photos/201400161/medium.jpeg", "https://www.inaturalist.org/observations/119121826", "musicinmybrain", "CC0"], ["สาบแร้งสาบกา", "https://inaturalist-open-data.s3.amazonaws.com/photos/313829729/medium.jpeg", "https://www.inaturalist.org/observations/180189076", "sdash", "CC-BY"], ["ผักเบี้ยหิน", "https://inaturalist-open-data.s3.amazonaws.com/photos/195977621/medium.jpeg", "https://www.inaturalist.org/observations/116119970", "Haneesh K M", "CC0"]], [["แห้วหมู", "https://inaturalist-open-data.s3.amazonaws.com/photos/80040129/medium.jpeg", "https://www.inaturalist.org/observations/50408902", "viridian", "CC0"], ["กกทราย", "https://inaturalist-open-data.s3.amazonaws.com/photos/385879465/medium.jpeg", "https://www.inaturalist.org/observations/218083191", "Greg Tasney", "CC-BY-SA"]]];
         const SYM_PICS = {'หนอนกัดกินใบ / เจาะผล': ['worm', 'fruitworm'], 'เพลี้ยอ่อน เพลี้ยกระโดด แมลงหวี่ขาว': ['aphid', 'hopper', 'whitefly'], 'เพลี้ยแป้ง': ['mealy'], 'ใบหงิกงอขึ้น อาจเป็นเพลี้ยไฟ': ['thrips'], 'ใบหงิกม้วนลง / จุดประ อาจเป็นไร': ['mite'], 'แมลงวันทอง': ['fly'],
             'ผลเน่า / แอนแทรคโนส (เชื้อรา)': ['anth'], 'ใบจุด ราสนิม ใบไหม้': ['spot', 'rust'], 'โรคไหม้ข้าว': ['blast'], 'ราแป้ง': ['powdery'], 'ราน้ำค้าง': ['downy'], 'รากเน่า โคนเน่า': ['rootrot'], 'เน่าเละ / โรคจากแบคทีเรีย': ['canker']};
+
+        const SYM_EXTRA_PHOTOS = {"หนอนแมลงวันชอนใบ (รอยเป็นเส้น)": [["รอยเส้น", "https://inaturalist-open-data.s3.amazonaws.com/photos/320953012/medium.jpeg", "https://www.inaturalist.org/observations/183920658", "Will Kuhn", "CC-BY"], ["ตัวแมลงวัน", "https://inaturalist-open-data.s3.amazonaws.com/photos/104256269/medium.jpg", "https://www.inaturalist.org/observations/64810958", "Steve Kerr", "CC-BY"]], "หนอนผีเสื้อชอนใบ (รอยแผ่กว้าง)": [["ใบส้ม", "https://inaturalist-open-data.s3.amazonaws.com/photos/256618965/medium.jpeg", "https://www.inaturalist.org/observations/148965349", "Helio Lourencini", "CC-BY"], ["รอยใกล้ๆ", "https://inaturalist-open-data.s3.amazonaws.com/photos/739471739/medium.jpg", "https://www.inaturalist.org/observations/402791759", "André Ortiz", "CC-BY"]], "อาจเป็นไวรัส (ไม่มียารักษา)": [["ใบด่างมันสำปะหลัง", "https://inaturalist-open-data.s3.amazonaws.com/photos/529802347/medium.jpg", "https://www.inaturalist.org/observations/294347290", "Nandan Sreejith", "CC-BY"], ["ใบหงิกมะละกอ", "https://inaturalist-open-data.s3.amazonaws.com/photos/476218531/medium.jpg", "https://www.inaturalist.org/observations/265150306", "B. Phalan", "CC-BY"], ["จุดวงแหวนมะละกอ", "https://inaturalist-open-data.s3.amazonaws.com/photos/471025042/medium.jpeg", "https://www.inaturalist.org/observations/262143136", "Ben Jobson", "CC-BY"]], "มด": [["มดคันไฟ", "https://inaturalist-open-data.s3.amazonaws.com/photos/251615409/medium.jpg", "https://www.inaturalist.org/observations/146362785", "Raven (Vesper) Dandridge", "CC0"]]};
 
         function SymPhotos({ list }) {
             if (!list.length) return null;
@@ -3116,8 +3120,9 @@
                     .forEach(p => { const n = p.name.replace(/\s*[\d./]+\s*(ml|cc|l|g|kg|ซีซี|มล\.?|ลิตร|กรัม|กก\.?)(?![a-z])\.?/gi, '').trim(); seen[n] = seen[n] || inStock.has(p.id); });
                 return Object.entries(seen).sort((a, b) => b[1] - a[1]).slice(0, 8);
             };
-            const picks = (list, weed) => list.map(([label, re, groupRe]) => {
-                const s = shop(re, weed);
+            const picks = (list, weed, title) => list.map(([label, re, groupRe]) => {
+                // เอราทริป-โกลด์ ร้านไม่ใช้แนะนำสำหรับหนอน
+                const s = shop(re, weed).filter(([n]) => !(/หนอน/.test(title || '') && n.includes('เอราทริป')));
                 const groups = [...new Set(MOA_INDEX.filter(e => e.names.some(n => (groupRe || re).test(n))).map(e => e.sys + ' ' + e.code + ' · ' + e.group))];
                 return (
                     <div key={label} style={{borderTop: '1px solid #eee', padding: '6px 0'}}>
@@ -3139,7 +3144,7 @@
                 </div>
             );
             const grid = {display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '10px', marginTop: '8px', alignItems: 'start'};
-            const chips = ['ใบหงิก', 'มีหนอน', 'ผลเน่า', 'ใบจุด', 'รากเน่า', 'ราแป้ง', 'เพลี้ย', 'มด', 'แมลงวันทอง', 'หญ้าใบแคบ', 'หญ้าใบกว้าง', 'แห้วหมู', 'คุมหญ้า'];
+            const chips = ['ใบหงิก', 'มีหนอน', 'หนอนชอนใบ', 'ใบด่าง', 'ผลเน่า', 'ใบจุด', 'รากเน่า', 'ราแป้ง', 'เพลี้ย', 'มด', 'แมลงวันทอง', 'หญ้าใบแคบ', 'หญ้าใบกว้าง', 'แห้วหมู', 'คุมหญ้า'];
             return (
                 <div style={{marginBottom: '20px', maxWidth: '1100px'}}>
                     <div style={{display: 'flex', gap: '8px', flexWrap: 'wrap'}}>
@@ -3170,17 +3175,18 @@
                         return (
                             <div key={cat} style={{marginTop: '14px'}}>
                                 <div style={{fontSize: '18px', fontWeight: 800, color}}>{label}</div>
-                                <div style={grid}>{list.map(([, , title, look, opts, warn]) => card(title, color, title, <React.Fragment>
-                                    <SymPhotos list={(SYM_PICS[title] || []).map(k => MOA_PHOTOS[k]).filter(Boolean)} />
+                                <div style={grid}>{list.map(([, , title, look, opts, warn, , source]) => card(title, color, title, <React.Fragment>
+                                    <SymPhotos list={SYM_EXTRA_PHOTOS[title] || (SYM_PICS[title] || []).map(k => MOA_PHOTOS[k]).filter(Boolean)} />
                                     <div style={{fontSize: '13px', padding: '2px 0 6px'}}>🔍 {look}</div>
-                                    {picks(opts)}
+                                    {picks(opts, false, title)}
                                     <div style={{fontSize: '12.5px', color: '#b71c1c', fontWeight: 700, marginTop: '6px'}}>⚠ {warn}</div>
+                                    {source && <div style={{fontSize: '11.5px', color: '#888', marginTop: '4px'}}>ที่มา: {source}</div>}
                                 </React.Fragment>))}</div>
                             </div>
                         );
                     })}
                     {q && !hits.length && !isWeed && <div style={{marginTop: '12px'}}>ยังไม่รู้จักอาการนี้ ลองกดปุ่มคำด้านบน</div>}
-                    {q && <details style={{fontSize: '12px', color: '#666', marginTop: '8px'}}><summary>เครดิตรูป (iNaturalist)</summary>{[...Object.values(MOA_PHOTOS), ...SYM_WEED_PHOTOS.flat()].map(([name, url, page, author, license]) => <div key={url}><a href={page} target="_blank" rel="noopener noreferrer">{name}: {author}</a> ({license})</div>)}</details>}
+                    {q && <details style={{fontSize: '12px', color: '#666', marginTop: '8px'}}><summary>เครดิตรูป (iNaturalist)</summary>{[...Object.values(MOA_PHOTOS), ...SYM_WEED_PHOTOS.flat(), ...Object.values(SYM_EXTRA_PHOTOS).flat()].map(([name, url, page, author, license]) => <div key={url}><a href={page} target="_blank" rel="noopener noreferrer">{name}: {author}</a> ({license})</div>)}</details>}
                     {q && <div style={{fontSize: '12px', color: '#666', marginTop: '10px'}}>เป็นคำแนะนำเบื้องต้นจากข้อมูลทั่วไป ไม่ใช่การวินิจฉัย ก่อนขายให้เช็กฉลากว่าใช้กับพืชนั้นได้ อัตราผสม และจำนวนวันหยุดพ่นก่อนเก็บ · ชื่อในแถบคือสินค้าในร้าน สีเหลือง = มีสต็อกบันทึกในระบบ</div>}
                 </div>
             );
