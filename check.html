@@ -924,7 +924,74 @@
             );
         }
 
-        function SymptomAdvisor({ items, stock }) {
+        // สารเสริม / ปุ๋ยเร่ง: [ปุ่ม, หลักการ, ข้อระวัง, [[หัวข้อ, regex ชื่อ+สาร]], เคล็ดแยกพืช]
+        const BOOST = [
+            ['เร่งราก ตั้งตัว', 'ใช้ตอนย้ายกล้าหรือต้นเพิ่งงอก: ฟอสฟอรัสสูง วิตามินบี 1 ฮิวมิก', 'รากเน่าจากเชื้อราต้องแก้โรคก่อน สารเร่งรากช่วยไม่ได้',
+                [['สารเร่งราก / บี 1', /เร่งราก|แร่งราก|ระเบิดราก|รูทเวย์|บี ?1(?!\d)|B-?1(?!\d)/i], ['ฮิวมิก ปรับดินให้รากเดิน', /ฮิวมิ|humic/i], ['ปุ๋ยฟอสฟอรัสสูง', /16-20-0|18-46-0/]],
+                { 'พริก': 'รดหลังย้ายกล้า 1–2 ครั้ง', 'มันสำปะหลัง': 'แช่หรือรองพื้นตอนปลูก ดินต้องระบายน้ำดี' }],
+            ['เร่งต้น เร่งใบ', 'ช่วงเจริญเติบโต: ไนโตรเจนสูง เสริมอะมิโนหรือสาหร่าย', 'ไนโตรเจนมากเกินไป ต้นอวบ โรคและแมลงเข้าง่าย ล้มง่าย · ผักเว้นระยะก่อนตัดตามฉลาก',
+                [['ปุ๋ยไนโตรเจนสูง (ทางดิน)', /46-0-0|21-0-0|30-0-0|40-0-0|25-7-7|29-9-9/], ['ปุ๋ยเกล็ด / ปุ๋ยน้ำ ฉีดพ่นทางใบ', /25-5-5|คลิปโต 20-5-5|19-19-19|20-20-20/], ['อะมิโน / สาหร่าย', /อะมิโน|สาหร่าย|เกอมา|ซุปเปอร์กรีน|ซูเปอร์กรีน|โกลบอล-กรีน/]],
+                { 'ผักกินใบ': 'คะน้า ผักบุ้ง ผักชี เน้นช่วง 2–3 สัปดาห์หลังงอก', 'ข้าว': 'ระวังไนโตรเจนมาก โรคไหม้และเพลี้ยกระโดดระบาด' }],
+            ['แตกกอ', 'ข้าว อ้อย หอม: ใส่ปุ๋ยรอบแรกให้ตรงเวลา มีฟอสฟอรัสและไนโตรเจน น้ำพอเหมาะ', 'ใส่ช้าเกินช่วงแตกกอ ได้แต่ใบ ไม่ได้กอเพิ่ม',
+                [['ปุ๋ยรอบแรก', /16-20-0|16-16-8|16-8-8|18-4-5|18-8-8/], ['เสริมไนโตรเจน', /46-0-0|21-0-0/], ['อะมิโนข้าว / สารเสริม', /อะมิโนข้าว|แตกกอ/]],
+                { 'ข้าว': 'ใส่ช่วง 20–30 วันหลังหว่าน/ดำ รักษาน้ำตื้น', 'อ้อย': 'ใส่ช่วง 1–3 เดือนหลังปลูกหรือหลังแต่งตอ', 'หอม/กระเทียม': 'ใส่ช่วง 15–20 วันหลังปลูก' }],
+            ['เร่งดอก', 'ก่อนออกดอก: ลดไนโตรเจน เพิ่มฟอสฟอรัสและโพแทสเซียม', 'ต้นยังไม่สมบูรณ์ อย่าเร่งดอก · อย่าพ่นตอนแดดจัดช่วงดอกบาน',
+                [['สูตรตัวกลาง-ท้ายสูง', /8-24-24|0-46-30|4-24-24|0-30-30|12-22-32|10-20-30|10-26-13/], ['สารช่วยออกดอก', /เร่งดอก|คอดอก|คอดดอก|อะมิโนโปรตีนพืชดอก/]],
+                { 'ไม้ผล': 'ใส่หลังใบชุดสุดท้ายแก่ งดน้ำตามความเหมาะสมของพืช' }],
+            ['ติดดอก ติดผล', 'ช่วงดอกถึงผลอ่อน: แคลเซียม-โบรอน ลดดอกผลร่วง ผลแตก ก้นเน่า', 'โบรอนมากเกินเป็นพิษ ใช้ตามฉลาก · พ่นเช้าหรือเย็น เลี่ยงตอนดอกบานเต็มที่',
+                [['แคลเซียม โบรอน', /โบรอน|โบลอน|แคลโบ|คาโกล|บีเฮด|บูริช|โปรซีบีเอ็น|แคลเซียม ?แคปซูล|boron/i], ['ช่วยผสมเกสร / ติดผล', /ผสมดอก|คู่ดก|พริกดกดี|พูนผล/]],
+                { 'พริก': 'พ่นตั้งแต่เริ่มมีดอก ทุก 7–10 วัน', 'ข้าว': 'บำรุงช่วงตั้งท้อง ลดเมล็ดลีบ' }],
+            ['ขยายผล ขยายหัว', 'หลังติดผล/เริ่มลงหัว: ปุ๋ยเสมอหรือตัวท้ายสูง และน้ำสม่ำเสมอ', 'จิบเบอเรลลิน (GA3) ใช้เกินทำให้ต้นยืด ผลผิดรูป ต้องตรงตามพืชและอัตราฉลาก',
+                [['ปุ๋ยบำรุงผล / หัว', /15-15-15|16-16-16|13-13-21|14-14-21|15-5-20|10-5-20/], ['ฮอร์โมนขยายขนาด', /จิบ|gibber|จิ๊บ/i], ['สารลงหัว', /ลงหัว|เร่งหัว/]],
+                { 'มันสำปะหลัง': 'ลงหัวช่วง 3–6 เดือน เน้นโพแทสเซียม', 'หอม/กระเทียม': 'ลงหัวช่วง 35–45 วัน ลดไนโตรเจน', 'ข้าวโพด': 'บำรุงก่อนออกดอกตัวผู้' }],
+            ['เร่งหวาน สี น้ำหนัก', 'ก่อนเก็บเกี่ยว: โพแทสเซียมสูง ช่วยความหวาน สี เนื้อแน่น', 'ใส่ก่อนเก็บตามระยะของพืช ลดน้ำช่วงท้ายช่วยให้หวาน · เร่งไม่ได้ถ้าใบเสียหายจากโรค',
+                [['โพแทสเซียมสูง (ทางดิน)', /0-0-60|0-0-50|13-13-24|15-5-35|12-4-40|10-3-30|15-7-35|16-7-32/], ['ทางใบ', /13-0-46|12-0-43|0-0-55|เร่งหวาน/]],
+                { 'อ้อย': 'โพแทสเซียมใส่ช่วงย่างปล้อง ไม่ใช่ใกล้ตัด', 'แตง': 'เสริมช่วง 2–3 สัปดาห์ก่อนเก็บ' }],
+            ['ธาตุรอง แก้ใบเหลือง', 'ใบยอดเหลืองระหว่างเส้นใบ = เหล็ก/สังกะสี · ใบแก่เหลืองระหว่างเส้นใบ = แมกนีเซียม', 'ใบเหลืองจากโรคหรือรากเน่า พ่นธาตุไม่หาย ให้ตรวจรากก่อน',
+                [['สังกะสี', /สังกะสี(?![^ ]*\s*\d)|สังกระสี$|สังกระสี |ซิงค์|zinc/i], ['เหล็ก แมกนีเซียม ธาตุรวม', /ธาตุเหล็ก|แมกนีเซียม|ธาตุอาหารรอง|แพนต้า|แซงคิว|ไวโทนิค|DA38/i]],
+                { 'ข้าว': 'ข้าวใบสนิม ต้นแคระในนาด่าง มักขาดสังกะสี' }],
+            ['ปรับดิน', 'ดินเปรี้ยว: โดโลไมท์หรือปูนขาว · ดินแน่นเค็ม: ยิปซัม อินทรียวัตถุ', 'ใส่ปูนก่อนปลูก 2–4 สัปดาห์ อย่าใส่พร้อมปุ๋ยยูเรีย ควรตรวจค่าดินก่อน',
+                [['ปูน / ยิปซัม', /โดโลไม|ปูนขาว|ยิปซัม|ยิปมัน/], ['อินทรีย์ / จุลินทรีย์', /แบล็กเอิร์ธ|ฮิวมิ|EM(?![a-z])|จุลินทรีย์/i]], {}],
+            ['สารจับใบ', 'ช่วยให้ยาและปุ๋ยเกาะใบ ใส่เป็นตัวสุดท้ายในถัง', 'ใช้มากเกินใบไหม้ โดยเฉพาะตอนแดดจัด', [['สารจับใบ', /จับใบ|แพรตอล|โฮเนอร์|เซอร์เฟส|surfactant/i]], {}]
+        ];
+        const BOOST_SKIP = /ดอกสว่าน|สังกะสี(ธรรมดา|\d)|ตะปู|ใบตัด|ใบเลื่อย|ใบเจีย|คลอด|ไก่|แชมพู|แฮนคัน|เมล็ด|เม็ดข้าวโพด|กระสอบ|ฟุต|เบื่อหนู|ฟอสไฟด์|ไทแบค|บี ?12|หนอน|เพลี้ย,|ยาไก่/;
+        function BoostGuide({ all, stock, crop, rateKey }) {
+            const [goal, setGoal] = useState('');
+            const inStock = new Set(stock.filter(s => parseFloat(s.quantity) > 0).map(s => s.product_id));
+            const find = (re) => {
+                const seen = {};
+                all.filter(p => !['insecticide', 'fungicide', 'herbicide'].includes(p.chemical_group) && !BOOST_SKIP.test(p.name || '') && re.test((p.name || '') + ' ' + (p.active_ingredient || '')))
+                    .forEach(p => { const n = p.name.replace(/\s*[\d./]+\s*(ml|cc|l|g|kg|ซีซี|มล\.?|ลิตร|กรัม|กก\.?)(?![a-z])\.?/gi, '').trim(); seen[n] = seen[n] || inStock.has(p.id); });
+                return Object.entries(seen).sort((a, b) => b[1] - a[1]);
+            };
+            const b = BOOST.find(x => x[0] === goal);
+            const tips = b ? Object.entries(b[4]).filter(([k]) => !crop || (crop + ' ' + rateKey).includes(k)) : [];
+            return (
+                <div style={{marginTop: '10px'}}>
+                    <div style={{fontSize: '17px', fontWeight: 800, color: '#00695c'}}>🌱 สารเสริม / ปุ๋ยเร่ง — อยากได้อะไร</div>
+                    <div style={{display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '6px'}}>
+                        {BOOST.map(([n]) => <button key={n} type="button" onClick={() => setGoal(goal === n ? '' : n)} style={{width: 'auto', padding: '4px 12px', borderRadius: '999px', border: '1px solid #00695c', background: goal === n ? '#00695c' : '#fff', color: goal === n ? '#fff' : '#111', fontSize: '13.5px', fontWeight: 600}}>{n}</button>)}
+                    </div>
+                    {b && <div style={{marginTop: '8px', maxWidth: '640px', background: '#fff', color: '#111', borderRadius: '12px', overflow: 'hidden', boxShadow: '0 1px 5px rgba(0,0,0,0.15)'}}>
+                        <div style={{background: '#00695c', color: '#fff', padding: '7px 12px', fontWeight: 800}}>{b[0]}</div>
+                        <div style={{padding: '6px 12px 10px'}}>
+                            <div style={{fontSize: '13.5px', padding: '2px 0'}}>💡 {b[1]}</div>
+                            {tips.map(([k, t]) => <div key={k} style={{fontSize: '13px', background: '#eef6ff', borderRadius: '8px', padding: '5px 8px', marginTop: '4px'}}><b>{k}:</b> {t}</div>)}
+                            {b[3].map(([h, re]) => { const l = find(re); return (
+                                <div key={h} style={{borderTop: '1px solid #eee', padding: '6px 0', marginTop: '6px'}}>
+                                    <div style={{fontWeight: 700, fontSize: '14px'}}>{h}</div>
+                                    {l.length ? <div style={{display: 'flex', gap: '5px', flexWrap: 'wrap', marginTop: '3px'}}>{l.slice(0, 14).map(([n, has]) => <span key={n} style={{background: has ? '#ffe14d' : '#eee', color: '#111', borderRadius: '6px', padding: '1px 8px', fontSize: '12.5px', fontWeight: 600}}>{n}</span>)}{l.length > 14 && <span style={{fontSize: '12px', color: '#666'}}>และอีก {l.length - 14} รายการ</span>}</div> : <div style={{fontSize: '12px', color: '#999'}}>ไม่พบในร้าน</div>}
+                                </div>
+                            ); })}
+                            <div style={{fontSize: '12.5px', color: '#b71c1c', fontWeight: 700, marginTop: '4px'}}>⚠ {b[2]}</div>
+                            <div style={{fontSize: '11.5px', color: '#888', marginTop: '4px'}}>อัตราใช้ตามฉลาก · คำแนะนำทั่วไป สินค้าจัดกลุ่มจากชื่อ สูตร และข้อมูลสารในระบบ</div>
+                        </div>
+                    </div>}
+                </div>
+            );
+        }
+
+        function SymptomAdvisor({ items, all, stock }) {
             const [crop, setCrop] = useState('');
             const [text, setText] = useState('');
             const [subCrop, setSubCrop] = useState('');
@@ -1014,6 +1081,7 @@
                             {dis.src && <div style={{fontSize: '11.5px', color: '#888', marginTop: '4px'}}>ที่มา: {dis.src}</div>}
                         </React.Fragment>)}</div>}
                     </div>}
+                    <BoostGuide all={all} stock={stock} crop={crop} rateKey={rateKey} />
                     <details style={{marginTop: '10px', background: '#fff', color: '#111', border: '1px solid var(--border)', borderRadius: '10px', padding: '8px 12px'}}>
                         <summary style={{cursor: 'pointer', fontWeight: 800}}>🧪 ผสมยาให้ถูก ปลอดภัย และกันดื้อยา</summary>
                         {MIX_TIPS.map(([h, t]) => <div key={h} style={{fontSize: '13.5px', padding: '5px 0', borderTop: '1px solid #eee', marginTop: '4px'}}><b>{h}:</b> {t}</div>)}
@@ -1203,7 +1271,7 @@
                     <button type="button" onClick={() => setShowSym(!showSym)} style={{width: 'auto', padding: '10px 18px', borderRadius: '10px', border: 'none', background: '#35801c', color: '#fff', fontWeight: 700, cursor: 'pointer', marginBottom: '12px', marginLeft: '8px'}}>
                         {showSym ? '▲ ซ่อนถามตามอาการ' : '🩺 ถามตามอาการพืช'}
                     </button>
-                    {showSym && <SymptomAdvisor items={eligible} stock={stock} />}
+                    {showSym && <SymptomAdvisor items={eligible} all={products} stock={stock} />}
                     {showChart && <MoaChart items={eligible} active={moaFilter} onPick={(k) => { setSearch(''); setGroupFilter(''); setPestFilter(''); setEcoFilter(''); setMoaFilter(k); }} />}
                     <div className="grid-3" style={{marginBottom: '10px', maxWidth: '900px'}}>
                         <input type="text" placeholder="ค้นหา (ชื่อ/รหัส/ชื่อทางการ/สรรพคุณ/รหัสกลุ่ม เช่น 3A, 11)..." value={search} onChange={(e) => setSearch(e.target.value)} />
