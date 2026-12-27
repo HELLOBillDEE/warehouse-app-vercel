@@ -1005,6 +1005,107 @@
             );
         }
 
+        // ซื้อคู่กัน ผสมได้ไหม: กฎทั่วไป ไม่ใช่ผลทดสอบของคู่ยาจริง
+        const MIX_KIND = {
+            herb: /ไกลโฟ|ไกลดฟ|คุมหญ้า|ฆ่าหญ้า|เคลียหญ้า|บิวทาคลอร์|ไตรโคลเพอร์|อาทราซีน|ฟลูรอกซีเพอร์|fluroxypyr|เฮกซะซิ?โนน|hexazinone|ฟีโนซาพรอป|มีโซไตรโอน|โฟมีซาเฟน|fomesafen|ออกซาซิโคลมีโฟน|ซัลฟูรอน|sulfuron|MSMA|เอ็มเอสเอ็มเอ|glyphosate|กลูโฟ|glufosinate|ไดควอต|diquat|2,4|ทู ?โฟ|อะทราซีน|atrazine|อะมีทรีน|ametryn|บิวตาคลอร์|butachlor|โพรพานิล|propanil|ควิซาโลฟ|quizalofop|ฟลูอะซิฟอป|fluazifop|ฟีโนซาพรอพ|fenoxaprop|บิสไพริแบก|bispyribac|เพนดิเมทา|pendimethalin|อะลาคลอร์|alachlor|อะซีโทคลอร์|acetochlor|ไดยูรอน|diuron|ฮาโลซัลฟูรอน|halosulfuron|เมโซไทรโอน|mesotrione|นิโคซัลฟูรอน|nicosulfuron|ออกซาไดอะซอน|oxadiazon|ออกซีฟลูออ|oxyfluorfen|โคลมาโซน|clomazone|ไทรโคลเพอร์|triclopyr|ฟลูมิออกซา|เมทริบูซิน|metribuzin|คาร์เฟนทรา/i,
+            copper: /คอปเปอร์|copper|บอร์โด|คูปรัส|cuprous/i,
+            fosetyl: /ฟอสอีทิล|ฟอสเอทิล|fosetyl|ฟอสโฟนิ|ฟอสฟอนิ|phosphon|phosphorous/i,
+            sulfur: /กำมะถัน(?!.*\(Zn\))|ซัลเฟอร์|sulfur(?!on)(?!.*\(Zn\))/i,
+            oil: /ปิโตรเลียม|petroleum|ไวต์ออยล์|ไวท์ออยล์|white oil|mineral oil/i,
+            sticker: /จับใบ|สารเสริมประสิทธิภาพ|surfactant/i,
+            captan: /แคปแทน|captan|คลอโรทาโล|chlorothalonil/i,
+            lime: /ปูนขาว|แคลเซียมไฮดรอกไซด์|calcium hydroxide/i,
+            opcarb: /คลอร์ไพริ|โพรฟีโน|โปรฟีโน|มาลาไท|ไดอะซินอน|โพรไทโอฟอส|ไตรอะโซฟอส|โอเมโทเอต|คาร์บาริล|คาร์โบซัลแฟน|ฟีโนบูคาร์บ|เมโทมิล|profenofos|malathion|diazinon|carbaryl|fenobucarb|carbosulfan|prothiofos/i,
+            calcium: /แคลเซียม|แคลเซี่ยม|แคลโบ|คาโกล|calcium/i,
+            sulphos: /ซัลเฟต|ฟอสเฟต|sulph?ate|phosphate|0-52-34|0-46-30|12-61-0|0-0-50|21-0-0/i,
+            bioF: /ไตรโค|trichoderma|บิวเวอ|บูเวอ|beauveria|เมตาไรเซียม|metarhizium/i,
+            bioB: /บาซิลลัส|บีที|thuringiensis|bacillus|เอ็นพีวี|NPV/i,
+            npSU: /นิโคซัลฟูรอน|nicosulfuron|โพรพานิล|propanil/i
+        };
+        const mixText = (p) => (p.name || '') + ' ' + (p.active_ingredient || '');
+        function mixKinds(p) {
+            const t = mixText(p), k = {};
+            Object.entries(MIX_KIND).forEach(([n, re]) => { if (re.test(t)) k[n] = true; });
+            if (p.chemical_group === 'herbicide' || mixMoa(p).some(m => m.key.startsWith('HRAC'))) k.herb = true;
+            if (k.sticker) delete k.herb;
+            k.fungi = p.chemical_group === 'fungicide';
+            k.data = !!(p.active_ingredient || '').trim() || !!k.sticker || /\d+-\d+-\d+/.test(p.name);
+            return k;
+        }
+        const mixMoa = (p) => { const t = moaNorm(p.active_ingredient || ''); return MOA_INDEX.map(e => ({ key: e.sys + ' ' + e.code, ai: e.names.filter(n => n && t.includes(n)) })).filter(e => e.ai.length); };
+        // คืน [ระดับ 2=ห้าม 1=ระวัง, เหตุผล]
+        function mixPair(a, b) {
+            const x = mixKinds(a), y = mixKinds(b), out = [];
+            const both = (m, n) => (x[m] && y[n]) || (y[m] && x[n]);
+            const other = (m) => (x[m] ? y : x);
+            if (x.herb !== y.herb && !(x.herb ? y : x).sticker) out.push([2, 'ยาฆ่าหญ้าห้ามผสมกับยาแมลง ยาโรค หรือปุ๋ยที่จะพ่นใส่พืช พืชเสียหายได้']);
+            if (both('copper', 'fosetyl')) out.push([2, 'สารทองแดงกับฟอสอีทิล/ฟอสโฟนิก ผสมกันทำให้พืชไหม้']);
+            if (both('sulfur', 'oil')) out.push([2, 'กำมะถันกับน้ำมัน (ออยล์) ทำให้ใบและผลไหม้ เว้นอย่างน้อย 2 สัปดาห์']);
+            if (both('oil', 'sticker')) out.push([2, 'ออยล์ห้ามผสมสารจับใบ']);
+            if (both('oil', 'captan')) out.push([2, 'ออยล์กับแคปแทน/คลอโรทาโลนิล เสี่ยงใบไหม้']);
+            if (both('lime', 'opcarb')) out.push([2, 'ปูนขาวเป็นด่าง ทำให้ยาฆ่าแมลงกลุ่มนี้เสื่อม']);
+            if (both('npSU', 'opcarb')) out.push([2, 'นิโคซัลฟูรอน/โพรพานิล ผสมกับยาแมลงกลุ่ม 1A/1B พืชเสียหายรุนแรง']);
+            if (both('bioF', 'fungi') || (both('bioF', 'copper')) || (both('bioF', 'sulfur'))) out.push([2, 'ยาฆ่าเชื้อราจะฆ่าเชื้อชีวภัณฑ์ พ่นแยกกัน เว้นหลายวัน']);
+            if (both('bioB', 'copper')) out.push([2, 'สารทองแดงฆ่าเชื้อแบคทีเรียในชีวภัณฑ์']);
+            if (both('calcium', 'sulphos') && !(x.calcium && x.sulphos) && !(y.calcium && y.sulphos)) out.push([1, 'แคลเซียมกับปุ๋ยซัลเฟต/ฟอสเฟต ตกตะกอนอุดหัวฉีด ควรพ่นแยก']);
+            if ((x.copper || y.copper) && !both('copper', 'fosetyl') && !(x.copper && y.copper)) out.push([1, 'สารทองแดงเข้ากับยาอื่นได้ไม่ดีหลายตัว ทดลองในขวดก่อน และเลี่ยงตอนแดดจัด']);
+            const ma = mixMoa(a), mb = mixMoa(b);
+            const sameAi = ma.some(m => mb.some(n => m.ai.some(z => n.ai.includes(z))));
+            if (sameAi) out.push([2, 'มีสารออกฤทธิ์ตัวเดียวกัน ผสมกันเท่ากับใช้เกินอัตรา เลือกขวดเดียว']);
+            else { const g = ma.filter(m => mb.some(n => n.key === m.key)); if (g.length) out.push([1, 'กลุ่มกลไกเดียวกัน (' + [...new Set(g.map(m => m.key))].join(', ') + ') ไม่ได้ช่วยเพิ่มผล และเร่งดื้อยา']); }
+            if (x.herb && y.herb && !sameAi) out.push([1, 'ยาหญ้าสองตัว บางคู่ต้านฤทธิ์กันหรือทำพืชปลูกเสียหาย ดูฉลากว่าแนะนำให้ผสมกัน']);
+            return out;
+        }
+        // ลำดับใส่ถัง: ผง/เม็ด → น้ำข้น SC → สารละลาย → น้ำมัน EC → สารจับใบ
+        function mixOrder(p) {
+            const t = mixText(p);
+            if (MIX_KIND.sticker.test(t)) return [6, 'สารจับใบ'];
+            if (MIX_KIND.oil.test(t)) return [5, 'ออยล์'];
+            const m = t.match(/(?:^|[^A-Za-z])(WP|WG|SG|SP|DF|SC|FS|ZC|SL|EC|EW|OD)(?![A-Za-z])/);
+            const f = m ? m[1] : /เกล็ด|ผง/.test(t) ? 'WP' : '';
+            if (/^(WP|WG|SG|SP|DF)$/.test(f)) return [1, 'ผง/เม็ด ละลายน้ำในถังเล็กก่อน'];
+            if (/^(SC|FS|ZC)$/.test(f)) return [2, 'น้ำข้น เขย่าก่อนเท'];
+            if (f === 'SL') return [3, 'สารละลายน้ำ'];
+            if (/^(EC|EW|OD)$/.test(f)) return [4, 'น้ำมัน'];
+            return [3.5, 'ดูสูตรบนฉลาก'];
+        }
+        function MixCheck({ all }) {
+            const [names, setNames] = useState(['', '']);
+            const list = React.useMemo(() => all.filter(p => p.chemical_group || (p.active_ingredient || '').trim() || /ปุ๋ย|จับใบ|แคลเซียม|โบรอน|ออยล์|\d+-\d+-\d+|\d ?(ml|cc|ซีซี|มล)/i.test(p.name)), [all]);
+            const picked = names.map(n => list.find(p => p.name === n.trim())).filter(Boolean);
+            const found = [];
+            picked.forEach((a, i) => picked.slice(i + 1).forEach(b => mixPair(a, b).forEach(([lv, why]) => found.push([lv, a.name + ' + ' + b.name, why]))));
+            found.sort((a, b) => b[0] - a[0]);
+            const unknown = picked.filter(p => !mixKinds(p).data);
+            const level = found.some(f => f[0] === 2) ? 2 : unknown.length ? 3 : found.length ? 1 : 0;
+            const [color, title] = [['#2e7d32', '✅ ผสมได้ ไม่พบข้อห้ามตามกฎทั่วไป'], ['#e65100', '⚠ ผสมได้แบบต้องระวัง'], ['#c62828', '⛔ ห้ามผสมกัน'], ['#616161', '❔ บอกไม่ได้ ไม่มีข้อมูลสาร ให้ดูฉลาก']][level];
+            const set = (i, v) => setNames(names.map((n, j) => j === i ? v : n));
+            return (
+                <div style={{border: '2px solid #00838f', borderRadius: '12px', padding: '10px 12px', marginBottom: '12px', maxWidth: '680px', background: '#fff', color: '#111'}}>
+                    <div style={{fontSize: '17px', fontWeight: 800, color: '#00838f'}}>🧪 ซื้อคู่กัน ผสมได้ไหม</div>
+                    <datalist id="mix-products">{list.map(p => <option key={p.id} value={p.name} />)}</datalist>
+                    {names.map((n, i) => <div key={i} style={{marginTop: '6px'}}>
+                        <input list="mix-products" value={n} onChange={(e) => set(i, e.target.value)} placeholder={'ชื่อยาตัวที่ ' + (i + 1)} style={{width: '100%', fontSize: '16px'}} />
+                        {n.trim() && !list.some(p => p.name === n.trim()) && <div style={{fontSize: '12px', color: '#999'}}>เลือกชื่อจากรายการที่ขึ้นมา</div>}
+                        {picked.filter(p => p.name === n.trim()).slice(0, 1).map(p => <div key={p.id} style={{fontSize: '12.5px', color: '#555'}}>สาร: {p.active_ingredient || 'ไม่มีข้อมูล'}</div>)}
+                    </div>)}
+                    <div style={{display: 'flex', gap: '8px', marginTop: '8px'}}>
+                        {names.length < 4 && <button type="button" onClick={() => setNames([...names, ''])} style={{width: 'auto', padding: '5px 14px', borderRadius: '999px', border: '1px solid #00838f', background: '#fff', color: '#111'}}>+ เพิ่มอีกตัว</button>}
+                        <button type="button" onClick={() => setNames(['', ''])} style={{width: 'auto', padding: '5px 14px', borderRadius: '999px', border: '1px solid #bbb', background: '#fff', color: '#111'}}>ล้าง</button>
+                    </div>
+                    {picked.length >= 2 && <div style={{marginTop: '10px'}}>
+                        <div style={{background: color, color: '#fff', borderRadius: '8px', padding: '8px 12px', fontWeight: 800, fontSize: '16px'}}>{title}</div>
+                        {found.map(([lv, pair, why], i) => <div key={i} style={{fontSize: '14px', padding: '5px 0', borderBottom: '1px solid #eee'}}><b style={{color: lv === 2 ? '#c62828' : '#e65100'}}>{lv === 2 ? '⛔' : '⚠'} {pair}</b><br />{why}</div>)}
+                        {level !== 2 && <React.Fragment>
+                            <div style={{fontWeight: 800, fontSize: '14px', marginTop: '8px'}}>ลำดับใส่ถัง (เติมน้ำครึ่งถังก่อน คนทุกครั้ง)</div>
+                            <ol style={{margin: '4px 0', paddingLeft: '22px', fontSize: '14px'}}>{picked.map(p => [mixOrder(p), p]).sort((a, b) => a[0][0] - b[0][0]).map(([[, t], p], i) => <li key={i}>{p.name} <span style={{color: '#666', fontSize: '12.5px'}}>({t})</span></li>)}</ol>
+                        </React.Fragment>}
+                        <div style={{fontSize: '12.5px', color: '#b71c1c', fontWeight: 700, marginTop: '4px'}}>ผลนี้ตรวจจากกฎทั่วไป ไม่ได้ทดสอบคู่ยาจริง · ก่อนผสมถังใหญ่ ให้ลองผสมในขวดใสรอ 15 นาที ถ้าจับก้อน แยกชั้น หรือร้อน ห้ามใช้ · ยึดฉลากเป็นหลัก</div>
+                    </div>}
+                </div>
+            );
+        }
+
         function SymptomAdvisor({ items, all, stock }) {
             const [crop, setCrop] = useState('');
             const [text, setText] = useState('');
@@ -1087,6 +1188,7 @@
             const chips = [...(crop === 'ข้าว' ? ['หอยเชอรี่'] : []), ...(crop === 'ข้าว' ? ['ขอบใบแห้ง', 'ข้าวเป็นหลอด'] : []), ...(crop === 'อ้อย' ? ['ปลวก', 'ใบขาว', 'จักจั่น'] : []), ...(crop === 'ข้าวโพด' ? ['ใบม่วง'] : []), 'ใบหงิก', 'มีหนอน', 'หนอนชอนใบ', 'ใบด่าง', 'ผลเน่า', 'ใบจุด', 'รากเน่า', 'ราแป้ง', 'เพลี้ย', 'มด', 'แมลงวันทอง', 'หญ้าใบแคบ', 'หญ้าใบกว้าง', 'แห้วหมู', 'คุมหญ้า'];
             return (
                 <div style={{marginBottom: '20px', maxWidth: '1100px'}}>
+                    <MixCheck all={all} />
                     <input type="text" value={text} onChange={(e) => setText(e.target.value)} placeholder="🔎 พิมพ์ชื่อโรคหรืออาการ เช่น ใบด่าง ราสนิม มีหนอน" style={{width: '100%', fontSize: '16px', padding: '10px 14px'}} />
                     {found.length > 0 && <div style={{marginTop: '8px'}}>
                         <div style={{fontWeight: 800, fontSize: '14px'}}>โรคที่ตรงกับ “{q}” — แตะเพื่อเปิด</div>
