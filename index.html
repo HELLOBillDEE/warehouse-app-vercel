@@ -3131,7 +3131,7 @@
             cbx: ['คาร์บอกซิน 75% WP', /คาร์บอกซิน|carboxin/i, 'FRAC 7'], tcl: ['โทลโคลฟอส-เมทิล 50% WP', /โทลโคล|tolclofos/i, 'FRAC 14'],
             met: ['เมทาแลกซิล 25% WP', /เมทาแลก|เมตาแลก|metalaxyl/i, 'FRAC 4'], fos: ['ฟอสอีทิล-อะลูมิเนียม 80% WP', /ฟอสอีทิล|ฟอสเอทิล|fosetyl/i, 'FRAC P07'],
             dmm: ['ไดเมโทมอร์ฟ 50% WP', /ไดเมโทมอร์|dimethomorph/i, 'FRAC 40'], man: ['แมนโคเซบ 80% WP', /แมนโคเซบ|mancozeb/i, 'FRAC M03'],
-            cop: ['คอปเปอร์ซัลเฟต 34.5% SC', /คอปเปอร์|copper/i, 'FRAC M01'], nic: ['นิโคลซาไมด์ 83.1% WP', /นิโคลซา|niclosamide/i, ''],
+            cop: ['ไตรเบสิกคอปเปอร์ซัลเฟต 34.5% SC', /คอปเปอร์ ?ซัลเฟ|copper sul(ph|f)ate/i, 'FRAC M01'], nic: ['นิโคลซาไมด์ 83.1% WP', /นิโคลซา|niclosamide/i, ''],
             mtd: ['เมทัลดีไฮด์ 5% GB', /เมทัลดีไฮด์|metaldehyde/i, ''], sap: ['กากเมล็ดชา (ซาโปนิน 10%)', /กากชา|กากเมล็ดชา|ซาโปนิน|saponin/i, ''],
             aba: ['อะบาเมกติน 1.8% EC', /อะบาเมก|abamectin/i, 'IRAC 6'], flo: ['ฟลอนิคามิด 50% WG', /ฟลอนิค|flonicamid/i, 'IRAC 29'],
             spt: ['สไปโรเตตระแมท 15% OD', /สไปโรเตตร|spirotetramat/i, 'IRAC 23'], bif: ['ไบเฟนทริน 2.5% EC', /ไบเฟน|bifenthrin/i, 'IRAC 3A'],
@@ -3152,9 +3152,11 @@
             hexa: ['เฮกซะโคนาโซล 5% SC/EC', /เฮกซ[ะา]โคน|hexaconazole/i, 'FRAC 3'], tri: ['ไตรโฟรีน 19% EC', /ไตรโฟรีน|triforine/i, 'FRAC 3'],
             kre: ['ครีซอกซิม-เมทิล 50% WG', /ครีซอกซิม|kresoxim/i, 'FRAC 11'], tfs: ['ไตรฟลอกซีสโตรบิน 50% WG', /ไตรฟล[อ็]อกซี|trifloxystrobin/i, 'FRAC 11'],
             tbz: ['ทีบูโคนาโซล 25% EW', /ทีบูโคน|tebuconazole/i, 'FRAC 3'], azo25: ['อะซอกซีสโตรบิน 25% EC', /อะซอกซี|azoxystrobin/i, 'FRAC 11'],
-            dif15: ['ไดฟีโนโคนาโซล 15% EC', /ไดฟีโน|difenoconazole/i, 'FRAC 3'], cps: ['คอปเปอร์ซัลเฟต 30% WP', /คอปเปอร์|copper/i, 'FRAC M01'],
+            dif15: ['ไดฟีโนโคนาโซล 15% EC', /ไดฟีโน|difenoconazole/i, 'FRAC 3'], cps: ['คอปเปอร์ซัลเฟต 30% WP', /คอปเปอร์ ?ซัลเฟ|copper sul(ph|f)ate/i, 'FRAC M01'],
             sulw: ['กำมะถัน 80% WP', /กำมะถัน|ซัลเฟอร์|sulfur(?!on)/i, 'FRAC M02'], cap: ['แคปแทน 50% WP', /แคปแทน|captan/i, 'FRAC M04'],
             fos80: ['ฟอสอีทิล-อะลูมิเนียม 80% WP', /ฟอสอีทิล|ฟอสเอทิล|fosetyl/i, 'FRAC P07'], phos: ['ฟอสโฟนิก แอซิด 40% SL', /ฟอสโฟ|ฟอสฟอนิ|phosphon|phosphorous/i, 'FRAC P07'],
+            mmx8: ['แมนโคเซบ+เมทาแลกซิล 64%+8% WG', /(แมนโคเซบ|mancozeb).*(เมทาแลก|metalaxyl)|(เมทาแลก|metalaxyl).*(แมนโคเซบ|mancozeb)/i, 'FRAC M03+4'],
+            cuoh: ['คอปเปอร์ไฮดรอกไซด์ 77% WP', /ไฮดรอกไซด์|copper hydroxide/i, 'FRAC M01'], pro50: ['โพรคลอราซ 50% WP', /โพรคลอราซ|โปรคลอราซ|prochloraz/i, 'FRAC 3'], cbz50: ['คาร์เบนดาซิม 50% SC', /คาร์เบนดาซิม|carbendazim/i, 'FRAC 1'],
             met25: ['เมทาแลกซิล 25% WP', /เมทาแลก|เมตาแลก|metalaxyl/i, 'FRAC 4'],
             spnw: ['สไปนีโทแรม 25% WG', /สไปน[ีิ]โท|spinetoram/i, 'IRAC 5'], emaw: ['อีมาเมกติน 5% WG', /อ[ีิ]มาเมก|emamectin/i, 'IRAC 6'],
             mxs: ['เมทอกซีฟีโนไซด์+สไปนีโทแรม 30%+6% SC', /(เมทอกซีฟีโน|methoxyfenozide).*(สไปน|spinetoram)/i, 'IRAC 18+5'],
@@ -3396,7 +3398,7 @@
             'พริก': [
                 DIS('แอนแทรคโนส (กุ้งแห้ง)', F, 'ผลเป็นแผลยุบวงซ้อน เน่าแห้งคล้ายกุ้งแห้ง', 'เก็บผลเสียทิ้ง พ่นซ้ำทุก 7 วัน', [['pro','20 มล.'],['dif','20 มล.'],['azo','10 มล.'],['azd','10 มล.']]),
                 DIS('รากและโคนเน่า', F, 'โคนต้นมีเส้นใยขาวและเม็ดกลมเล็ก ต้นเหี่ยว (เชื้อสเคอโรเทียม)', 'ถอนเผา โรยปูนขาว พ่นหรือราดโคนทุก 5 วัน', [['cbx','15 กรัม'],['tcl','20 กรัม']]),
-                DIS('เน่าเปียก (ราขนแมว)', F, 'ยอด ดอก ผลอ่อนเน่าฉ่ำ มีขนราชูขึ้นหัวดำ ช่วงฝนชุก', 'ตัดส่วนที่เป็นทิ้ง พ่นซ้ำทุก 5 วัน', [['dcl','30 กรัม'],['pyc','15 มล.'],['dif','15 มล.'],['tri','20 มล.']]),
+                DIS('เน่าเปียก (ราขนแมว)', F, 'ยอด ดอก ผลอ่อนเน่าฉ่ำ มีขนราชูขึ้นหัวดำ ช่วงฝนชุก', 'ตัดส่วนที่เป็นทิ้ง พ่นซ้ำทุก 5 วัน', [['dcl','30 กรัม'],['pyc','15 มล.'],['dif','15 มล.'],['tri','20 มล.'],['ipr','30 กรัม']]),
                 DIS('ใบหงิกเหลือง (ไวรัส)', V, 'ใบหงิก ด่างเหลือง ยอดเล็ก ติดผลน้อย', 'ไม่มียารักษา: ถอนต้นเป็นโรค คุมแมลงหวี่ขาวและเพลี้ยไฟ'),
                 DIS('เหี่ยวเขียว', B, 'ต้นเหี่ยวเฉียบพลันทั้งที่ใบยังเขียว ตัดโคนแช่น้ำมีน้ำสีขาวขุ่นไหลออก', 'ถอนเผาทันที ไม่ปลูกซ้ำที่ กั้นน้ำเป็นช่วงไม่ให้ไหลผ่านแปลงเป็นโรค ปลูกพืชหมุนเวียน', null, 'บทความ L.A. Plastic'),
                 DIS('ใบจุดตากบ', F, 'แผลกลมขอบน้ำตาลเข้ม กลางสีขาวคล้ายตากบ ใบไหม้ร่วง', 'พบเล็กน้อยรีบพ่นแมนโคเซบตามฉลาก เก็บใบร่วงออก ไม่ขังน้ำในร่อง', null, 'บทความ L.A. Plastic'),
@@ -3404,7 +3406,7 @@
                 DIS('ใบด่าง (CMV / ด่างประ)', V, 'ยอดด่างเขียวอ่อนสลับเข้ม ใบเรียวเล็กบิดเบี้ยว ดอกร่วง ผลขรุขระ', 'ไม่มียารักษา: เพาะกล้าในมุ้ง คุมเพลี้ยอ่อนพาหะตั้งแต่ระยะกล้า กำจัดวัชพืช ถอนต้นเป็นโรค', null, 'บทความ L.A. Plastic')
             ],
             'คะน้า/กะหล่ำ/ผักกาด': [
-                DIS('ราน้ำค้าง', F, 'ปื้นเหลืองหลังใบ ใต้ใบมีขุยขาวเทา', 'พ่นซ้ำทุก 5–7 วัน อย่างน้อย 3 ครั้ง · เช็กบรรทัดสีแดงว่าใช้กับผักใด', [['met','40 กรัม','ผักกาดขาว งดก่อนเก็บ 14 วัน'],['fos','50 กรัม','ผักกาดขาว'],['ctm','50 มล.','ผักกาดขาว'],['dmm','40 กรัม','ผักกาดขาว'],['man','40 กรัม','คะน้า']]),
+                DIS('ราน้ำค้าง', F, 'ปื้นเหลืองหลังใบ ใต้ใบมีขุยขาวเทา', 'พ่นซ้ำทุก 5–7 วัน อย่างน้อย 3 ครั้ง · เช็กบรรทัดสีแดงว่าใช้กับผักใด', [['met','40 กรัม','ผักกาดขาว งดก่อนเก็บ 14 วัน'],['fos','50 กรัม','ผักกาดขาว'],['ctm','50 มล.','ผักกาดขาว'],['dmm','40 กรัม','ผักกาดขาว'],['man','40 กรัม','คะน้า'],['mmx8','80 กรัม','คะน้า']]),
                 DIS('ใบจุด', F, 'จุดกลมน้ำตาลดำเป็นวงซ้อน', 'พ่นซ้ำทุก 5–7 วัน', [['pyc','15 มล.'],['ppz','25 มล.'],['ipr','30 กรัม']]),
                 DIS('เน่าเละ', B, 'โคนและใบเน่าฉ่ำ มีกลิ่นเหม็น', 'ถอนทิ้งนอกแปลง อย่าให้ต้นช้ำ ระบายน้ำ โรยปูนขาว ยาเชื้อราไม่ช่วย'),
                 DIS('เน่าดำ (ใบไหม้รูปตัว V)', B, 'ขอบใบเหลืองไหม้เป็นรูปตัว V เส้นใบดำ', 'ใช้เมล็ดสะอาด ปลูกพืชหมุนเวียน ถอนต้นเป็นโรค', null, KU)
@@ -3472,7 +3474,9 @@
             'กล้วยไม้': [
                 DIS('เน่าดำ ยอดเน่า', F, 'ยอดและใบเน่าดำฉ่ำน้ำ', 'ตัดส่วนเป็นโรคทิ้ง อย่าให้น้ำค้างบนยอด', [['met25','40 กรัม']]),
                 DIS('ใบปื้นเหลือง / ใบจุด', F, 'ปื้นเหลืองหรือจุดดำบนใบ', 'เก็บใบเป็นโรคทิ้ง สลับกลุ่มยา', [['cbz','20 กรัม'],['man','30 กรัม'],['ctl','30 กรัม']]),
-                DIS('ราสนิม', F, 'ตุ่มสีส้มใต้ใบ', 'เก็บใบเป็นโรคทิ้ง', [['man','50 กรัม'],['cap','40 กรัม'],['pyc','15 มล.'],['ipr','30 กรัม']])
+                DIS('ราสนิม', F, 'ตุ่มสีส้มใต้ใบ', 'เก็บใบเป็นโรคทิ้ง', [['man','50 กรัม'],['cap','40 กรัม'],['pyc','15 มล.'],['ipr','30 กรัม']]),
+                DIS('กลีบดอกไหม้', F, 'กลีบดอกมีแผลไหม้ (เชื้อฟิวซาเรียม)', 'พ่นเมื่อพบ ซ้ำทุก 7 วัน', [['cuoh','20 กรัม']]),
+                DIS('เกสรดำ', F, 'เกสรดอกเน่าดำ (เชื้อคอลเลโททริคัม)', 'พ่นเมื่อพบ ซ้ำทุก 7 วัน', [['pro50','10–20 กรัม'],['cbz50','10–20 มล.']])
             ],
             'กุหลาบ': [ DIS('ใบจุดดำ', F, 'จุดดำขอบหยัก ใบเหลืองร่วง', 'เก็บใบร่วงทิ้ง อย่ารดน้ำโดนใบตอนเย็น ใช้ยาตามฉลาก'), DIS('ราแป้ง', F, 'ผงขาวที่ยอดและดอกตูม', 'ให้ทรงพุ่มโปร่ง ใช้ยาตามฉลาก สลับกลุ่ม'), DIS('ราน้ำค้าง', F, 'ปื้นม่วงน้ำตาลบนใบ ใบร่วงเร็ว', 'ลดความชื้น ใช้ยาตามฉลาก สลับกลุ่ม') ]
         };
@@ -3584,9 +3588,19 @@
             const inStock = new Set(stock.filter(s => parseFloat(s.quantity) > 0).map(s => s.product_id));
             const shop = (re, weed) => {
                 const seen = {};
-                items.filter(p => p.chemical_group !== 'fertilizer' && (weed ? (!p.chemical_group || p.chemical_group === 'herbicide') : p.chemical_group !== 'herbicide') && re.test(p.active_ingredient || ''))
-                    .forEach(p => { const n = p.name.replace(/\s*[\d./]+\s*(ml|cc|l|g|kg|ซีซี|มล\.?|ลิตร|กรัม|กก\.?)(?![a-z])\.?/gi, '').trim(); seen[n] = seen[n] || inStock.has(p.id); });
-                return Object.entries(seen).sort((a, b) => b[1] - a[1]).slice(0, 8);
+                const info = {};
+                items.filter(p => p.chemical_group !== 'fertilizer' && (weed ? (!p.chemical_group || p.chemical_group === 'herbicide') : p.chemical_group !== 'herbicide') && re.test(p.active_ingredient || '') && !/\(Zn\)/.test(p.active_ingredient || ''))
+                    .forEach(p => { const n = p.name.replace(/\s*[\d./]+\s*(ml|cc|l|g|kg|ซีซี|มล\.?|ลิตร|กรัม|กก\.?)(?![a-z])\.?/gi, '').trim(); seen[n] = seen[n] || inStock.has(p.id); info[n] = info[n] || p.active_ingredient || ''; });
+                return Object.entries(seen).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([n, has]) => [n, has, info[n]]);
+            };
+            // ป้ายบอกสูตรของขวดในร้าน เทียบกับสูตรที่อัตราในหนังสืออ้างถึง
+            const FORM = /(\d+(?:\.\d+)?)\s*%\s*(?:W\/V\s*|W\/W\s*)?(WG|WP|SC|EC|SL|OD|EW|SG|SP|GR|GB|FS)?/i;
+            const chip = ([n, has, ai], want) => {
+                const mix = /\+|\s\/\s|[ก-๙a-z)],\s*[ก-๙a-z]/i.test(ai || '') && !(want && want.includes('+'));
+                const f = (ai || '').match(FORM), w = (want || '').match(FORM);
+                const diff = !mix && f && w && f[1] !== w[1];
+                const tag = mix ? 'สูตรผสม' : f ? f[1] + '%' + (f[2] ? ' ' + f[2] : '') : '';
+                return <span key={n} style={{background: has ? '#ffe14d' : '#eee', color: '#111', borderRadius: '8px', padding: '3px 9px', fontSize: '13.5px', fontWeight: 600, border: diff || mix ? '2px solid #e65100' : '2px solid transparent'}}>{n}{tag && <span style={{fontSize: '11.5px', fontWeight: 700, color: diff || mix ? '#bf360c' : '#555'}}> · {tag}{diff ? ' ต่างสูตร' : ''}</span>}</span>;
             };
             const picks = (list, weed, title) => list.map(([label, re, groupRe]) => {
                 // เอราทริป-โกลด์ ร้านไม่ใช้แนะนำสำหรับหนอน
@@ -3596,7 +3610,7 @@
                     <div key={label} style={{borderTop: '1px solid #eee', padding: '6px 0'}}>
                         <div style={{fontWeight: 700, fontSize: '14px'}}>{label.replace(/ \((?:\d+[A-Z]?|[MP]\d+)(?:\+\d+)?\)/, '')}</div>
                         {groups.map(g => <div key={g} style={{fontSize: '12px', color: '#1d4e89', fontWeight: 600}}>กลุ่ม {g}</div>)}
-                        {s.length ? <div style={{display: 'flex', gap: '5px', flexWrap: 'wrap', marginTop: '3px'}}>{s.map(([n, has]) => <span key={n} style={{background: has ? '#ffe14d' : '#eee', color: '#111', borderRadius: '6px', padding: '1px 8px', fontSize: '12.5px'}}>{n}</span>)}</div> : <div style={{fontSize: '12px', color: '#999'}}>ไม่พบในร้าน</div>}
+                        {s.length ? <div style={{display: 'flex', gap: '5px', flexWrap: 'wrap', marginTop: '3px'}}>{s.map(c => chip(c))}</div> : <div style={{fontSize: '12px', color: '#999'}}>ไม่พบในร้าน</div>}
                     </div>
                 );
             });
@@ -3612,13 +3626,23 @@
                             <div key={key} style={{borderTop: '1px solid #eee', padding: '5px 0'}}>
                                 <div style={{fontWeight: 700, fontSize: '14px'}}>{name} {group && <span style={{fontSize: '11.5px', color: '#1d4e89'}}>({group})</span>}</div>
                                 <div style={{fontSize: '13.5px', fontWeight: 800}}>{rate}{extra && <span style={{fontWeight: 600, color: '#b71c1c'}}> · {extra}</span>}</div>
-                                {s.length ? <div style={{display: 'flex', gap: '5px', flexWrap: 'wrap', marginTop: '3px'}}>{s.map(([n, has]) => <span key={n} style={{background: has ? '#ffe14d' : '#eee', color: '#111', borderRadius: '6px', padding: '1px 8px', fontSize: '12.5px'}}>{n}</span>)}</div> : <div style={{fontSize: '12px', color: '#999'}}>ไม่พบในร้าน</div>}
+                                {s.length ? <div style={{display: 'flex', gap: '5px', flexWrap: 'wrap', marginTop: '3px'}}>{s.map(c => chip(c, name))}</div> : <div style={{fontSize: '12px', color: '#999'}}>ไม่พบในร้าน</div>}
                             </div>
                         )];
                     }).sort((a, b) => (b[0] > 0) - (a[0] > 0)).map(x => x[1])}
                 </div>
             );
             const q = text.trim();
+            const [topic, setTopic] = useState('');
+            const topics = (!subs || sub) && DOA[rateKey] ? Object.keys(DOA[rateKey]) : [];
+            const open = (c, sc, d) => { setCrop(c); setSubCrop(sc); setDisName(d); setTopic(''); if (d) setText(''); };
+            const words = q.split(/\s+/).filter(w => w.length >= 2);
+            const found = !words.length ? [] : SYM_CROPS.flatMap(([, list]) => list).sort((x, y) => (y === crop) - (x === crop))
+                .flatMap(c => (DOA_SUB[c] || ['']).flatMap(sc => (DISEASES[sc || c] || []).map(d => [c, sc, d])))
+                .filter(([, , d]) => words.every(w => (d.n + ' ' + d.look).includes(w))).slice(0, 24);
+            const pill = (on, color) => ({width: 'auto', padding: '6px 13px', borderRadius: '999px', border: '1px solid ' + color, cursor: 'pointer', fontSize: '14px', fontWeight: 600, background: on ? color : '#fff', color: on ? '#fff' : '#111'});
+            const head = {fontSize: '15px', fontWeight: 800, marginTop: '8px', borderBottom: '2px solid #eee', paddingBottom: '2px'};
+            const lines = (t) => <ul style={{margin: '4px 0 0', paddingLeft: '20px', fontSize: '15px', lineHeight: 1.55}}>{t.split(' · ').map(x => <li key={x}>{x}</li>)}</ul>;
             const hits = q ? SYM_RULES.filter(r => r[1].test(q) && (!r[6] || !crop || r[6].includes(crop))) : [];
             const isWeed = /หญ้า|ใบแคบ|ใบกว้าง|วัชพืช|แห้วหมู|กก(?!\.)|คุมก่อน/.test(q);
             let want = [/คุม|ก่อนงอก/.test(q), /ใบแคบ|หญ้า(?!.*ใบกว้าง)/.test(q), /ใบกว้าง|ผักโขม/.test(q), /แห้วหมู|กก/.test(q)];
@@ -3633,32 +3657,46 @@
             const chips = [...(crop === 'ข้าว' ? ['หอยเชอรี่'] : []), ...(crop === 'ข้าว' ? ['ขอบใบแห้ง', 'ข้าวเป็นหลอด'] : []), ...(crop === 'อ้อย' ? ['ปลวก', 'ใบขาว', 'จักจั่น'] : []), ...(crop === 'ข้าวโพด' ? ['ใบม่วง'] : []), 'ใบหงิก', 'มีหนอน', 'หนอนชอนใบ', 'ใบด่าง', 'ผลเน่า', 'ใบจุด', 'รากเน่า', 'ราแป้ง', 'เพลี้ย', 'มด', 'แมลงวันทอง', 'หญ้าใบแคบ', 'หญ้าใบกว้าง', 'แห้วหมู', 'คุมหญ้า'];
             return (
                 <div style={{marginBottom: '20px', maxWidth: '1100px'}}>
-                    <div style={{display: 'flex', gap: '8px', flexWrap: 'wrap'}}>
-                        <select value={crop} onChange={(e) => setCrop(e.target.value)} style={{width: 'auto', minWidth: '150px'}}>
-                            <option value="">เลือกพืช</option>
-                            {SYM_CROPS.map(([g, list]) => <optgroup key={g} label={g}>{list.map(c => <option key={c} value={c}>{CROP_LABEL[c] || c}</option>)}</optgroup>)}
-                        </select>
-                        {subs && <select value={sub} onChange={(e) => setSubCrop(e.target.value)} style={{width: 'auto', minWidth: '150px'}}>
-                            <option value="">ชนิดพืช…</option>
-                            {subs.map(c => <option key={c} value={c}>{c}</option>)}
-                        </select>}
-                        <input type="text" value={text} onChange={(e) => setText(e.target.value)} placeholder="พิมพ์อาการ เช่น พริกเน่า ใบหงิก มีหนอน" style={{flex: 1, minWidth: '220px'}} />
-                    </div>
+                    <input type="text" value={text} onChange={(e) => setText(e.target.value)} placeholder="🔎 พิมพ์ชื่อโรคหรืออาการ เช่น ใบด่าง ราสนิม มีหนอน" style={{width: '100%', fontSize: '16px', padding: '10px 14px'}} />
+                    {found.length > 0 && <div style={{marginTop: '8px'}}>
+                        <div style={{fontWeight: 800, fontSize: '14px'}}>โรคที่ตรงกับ “{q}” — แตะเพื่อเปิด</div>
+                        <div style={{display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '5px'}}>{found.map(([c, sc, d]) => <button key={(sc || c) + d.n} type="button" onClick={() => open(c, sc, d.n)} style={pill(false, '#6a1b9a')}>{d.n} <span style={{fontSize: '11.5px', opacity: 0.7}}>· {sc || CROP_LABEL[c] || c}</span></button>)}</div>
+                    </div>}
+                    <div style={{fontSize: '17px', fontWeight: 800, marginTop: '12px'}}>① เลือกพืช</div>
+                    {SYM_CROPS.map(([g, list]) => <div key={g} style={{display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center', marginTop: '6px'}}>
+                        <span style={{fontSize: '12.5px', fontWeight: 700, minWidth: '76px'}}>{g}</span>
+                        {list.map(c => <button key={c} type="button" onClick={() => open(crop === c ? '' : c, '', '')} style={pill(crop === c, '#2e7d32')}>{CROP_LABEL[c] || c}</button>)}
+                    </div>)}
+                    {subs && <div style={{display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '10px', background: '#f1f8e9', padding: '8px', borderRadius: '10px'}}>
+                        {subs.map(c => <button key={c} type="button" onClick={() => open(crop, c, '')} style={pill(sub === c, '#558b2f')}>{c}</button>)}
+                    </div>}
+                    <div style={{fontSize: '17px', fontWeight: 800, marginTop: '12px'}}>② เลือกอาการ (หรือเลือกโรคด้านล่าง)</div>
                     <div style={{display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '8px'}}>
                         {chips.map(c => <button key={c} type="button" onClick={() => setText(q.includes(c) ? q.replace(c, '').trim() : (q + ' ' + c).trim())} style={{width: 'auto', padding: '4px 12px', borderRadius: '999px', border: '1px solid var(--border)', cursor: 'pointer', fontSize: '13px', background: q.includes(c) ? '#ffe14d' : '#fff', color: '#111', fontWeight: q.includes(c) ? 800 : 400}}>{c}</button>)}
                     </div>
-                    {subs && !sub && <div style={{marginTop: '10px', fontWeight: 800, color: '#35801c', fontSize: '14px'}}>👉 เลือกชนิดพืชในช่องที่ 2 เพื่อดูโรคของพืชนั้น</div>}
+                    {subs && !sub && <div style={{marginTop: '10px', fontWeight: 800, color: '#35801c', fontSize: '14px'}}>👉 เลือกชนิดพืชในแถบสีเขียวเพื่อดูโรคของพืชนั้น</div>}
                     {diseases.length > 0 && <div style={{marginTop: '10px'}}>
                         <div style={{fontSize: '17px', fontWeight: 800, color: '#6a1b9a'}}>🌿 โรคของ{CROP_LABEL[rateKey] || rateKey} ({diseases.length}) — แตะชื่อโรค</div>
                         {[F, B, V, O].map(t => { const l = diseases.filter(d => d.t === t); return l.length > 0 && <div key={t} style={{display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center', marginTop: '6px'}}>
                             <span style={{fontSize: '12.5px', fontWeight: 700, minWidth: '76px'}}>{t}</span>
                             {l.map(d => <button key={d.n} type="button" onClick={() => setDisName(disName === d.n ? '' : d.n)} style={{width: 'auto', padding: '4px 12px', borderRadius: '999px', border: '1px solid #6a1b9a', background: disName === d.n ? '#6a1b9a' : '#fff', color: disName === d.n ? '#fff' : '#111', fontSize: '13.5px', fontWeight: 600}}>{d.n}</button>)}
                         </div>; })}
-                        {dis && <div style={{...grid, gridTemplateColumns: 'minmax(260px, 560px)'}}>{card(dis.n, '#6a1b9a', dis.n + ' · ' + dis.t, <React.Fragment>
-                            <div style={{fontSize: '13.5px', padding: '2px 0'}}>🔍 {dis.look}</div>
-                            <div style={{fontSize: '13.5px', padding: '2px 0 6px'}}>🛠 {dis.care}</div>
+                        {dis && <div style={{...grid, gridTemplateColumns: 'minmax(260px, 640px)'}}>{card(dis.n, '#6a1b9a', dis.n + ' · ' + dis.t, <React.Fragment>
+                            <div style={head}>🔍 อาการที่เห็น</div>
+                            {lines(dis.look)}
+                            <div style={head}>🛠 วิธีจัดการ</div>
+                            {lines(dis.care)}
+                            {dis.rows && <div style={head}>🧴 ยาและอัตราผสม (เลือกใช้ตัวใดตัวหนึ่ง)</div>}
                             {dis.rows && doaRows({ src: dis.src, rows: dis.rows.map(([k, r, e]) => e === '!' ? [k, r, ''] : [k, r + L, e]) }, dis.n)}
                             {dis.src && <div style={{fontSize: '11.5px', color: '#888', marginTop: '4px'}}>ที่มา: {dis.src}</div>}
+                        </React.Fragment>)}</div>}
+                    </div>}
+                    {topics.length > 0 && <div style={{marginTop: '12px'}}>
+                        <div style={{fontSize: '17px', fontWeight: 800, color: '#b35c00'}}>🐛 แมลงและอาการของ{CROP_LABEL[rateKey] || rateKey} ที่มีอัตรายา ({topics.length})</div>
+                        <div style={{display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '6px'}}>{topics.map(t => <button key={t} type="button" onClick={() => setTopic(topic === t ? '' : t)} style={pill(topic === t, '#b35c00')}>{t}</button>)}</div>
+                        {topics.includes(topic) && <div style={{...grid, gridTemplateColumns: 'minmax(260px, 640px)'}}>{card(topic, '#b35c00', topic, <React.Fragment>
+                            {doaRows(DOA[rateKey][topic], topic)}
+                            {crop === 'ข้าว' && <div style={{fontSize: '13px', background: '#fdecea', color: '#b71c1c', fontWeight: 700, borderRadius: '8px', padding: '6px 8px', marginTop: '6px'}}>⛔ {RICE_WARN}</div>}
                         </React.Fragment>)}</div>}
                     </div>}
                     <BoostGuide all={all} stock={stock} crop={crop} rateKey={rateKey} />
@@ -3688,7 +3726,7 @@
                                 <div style={grid}>{list.map(([, , title, look, opts, warn, , source]) => card(title, color, title, <React.Fragment>
                                     <SymPhotos list={SYM_EXTRA_PHOTOS[title] || (SYM_PICS[title] || []).map(k => MOA_PHOTOS[k]).filter(Boolean)} />
                                     <div style={{fontSize: '13px', padding: '2px 0 6px'}}>🔍 {look}</div>
-                                    {subs && !sub && <div style={{fontSize: '13px', fontWeight: 800, color: '#35801c'}}>👉 เลือกชนิดพืชในช่องที่ 2 เพื่อดูอัตราผสม</div>}
+                                    {subs && !sub && <div style={{fontSize: '13px', fontWeight: 800, color: '#35801c'}}>👉 เลือกชนิดพืชก่อน เพื่อดูอัตราผสม</div>}
                                     {DOA[rateKey] && DOA[rateKey][title] ? doaRows(DOA[rateKey][title], title) : <React.Fragment>{sub && opts.length > 0 && <div style={{fontSize: '12.5px', color: '#666'}}>ยังไม่มีอัตราของ{sub}สำหรับอาการนี้ ให้ดูฉลาก</div>}{picks(opts, false, title)}</React.Fragment>}
                                     {[(EXTRA['*'] || {})[title], (EXTRA[rateKey] || {})[title]].filter(Boolean).map(t => <div key={t} style={{fontSize: '12.5px', background: '#eef6ff', color: '#111', borderRadius: '8px', padding: '6px 8px', marginTop: '6px'}}>💡 {t}</div>)}
                                     {crop === 'ข้าว' && cat === 'bug' && title !== 'หอยเชอรี่' && <div style={{fontSize: '12.5px', background: '#fdecea', color: '#b71c1c', fontWeight: 700, borderRadius: '8px', padding: '6px 8px', marginTop: '6px'}}>⛔ {RICE_WARN}</div>}
@@ -3698,7 +3736,7 @@
                             </div>
                         );
                     })}
-                    {q && !hits.length && !isWeed && <div style={{marginTop: '12px'}}>ยังไม่รู้จักอาการนี้ ลองกดปุ่มคำด้านบน</div>}
+                    {q && !hits.length && !isWeed && !found.length && <div style={{marginTop: '12px'}}>ยังไม่รู้จักอาการนี้ ลองกดปุ่มคำด้านบน</div>}
                     {q && <details style={{fontSize: '12px', color: '#666', marginTop: '8px'}}><summary>เครดิตรูป (iNaturalist)</summary>{[...Object.values(MOA_PHOTOS), ...SYM_WEED_PHOTOS.flat(), ...Object.values(SYM_EXTRA_PHOTOS).flat()].map(([name, url, page, author, license]) => <div key={url}><a href={page} target="_blank" rel="noopener noreferrer">{name}: {author}</a> ({license})</div>)}</details>}
                     {q && <div style={{fontSize: '12px', color: '#666', marginTop: '10px'}}>เป็นคำแนะนำเบื้องต้นจากข้อมูลทั่วไป ไม่ใช่การวินิจฉัย ก่อนขายให้เช็กฉลากว่าใช้กับพืชนั้นได้ อัตราผสม และจำนวนวันหยุดพ่นก่อนเก็บ · ชื่อในแถบคือสินค้าในร้าน สีเหลือง = มีสต็อกบันทึกในระบบ</div>}
                 </div>
@@ -3772,7 +3810,7 @@
             const [grouped, setGrouped] = useState(true);
             const [expanded, setExpanded] = useState({});
             const [showChart, setShowChart] = useState(false);
-            const [showSym, setShowSym] = useState(false);
+            const [showSym, setShowSym] = useState(true);
 
             const eligible = products
                 .filter(p => p.active_ingredient || p.usage_info || p.restrictions || p.chemical_group || p.mechanism_of_action || p.applicable_crops)
