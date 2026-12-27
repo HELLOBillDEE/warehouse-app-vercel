@@ -204,7 +204,8 @@
         const { createClient } = supabase;
         const supabaseUrl = 'https://fimdhwhaabryezgramxa.supabase.co';
         const supabaseKey = 'sb_publishable_vHRKOExvoBPhBqLMyjM0LA_gTal-mBU';
-        const client = createClient(supabaseUrl, supabaseKey);
+        // เก็บ session ไว้แค่ในแท็บนี้ ปิดแท็บแล้วต้องเข้าใหม่
+        const client = createClient(supabaseUrl, supabaseKey, { auth: { storage: window.sessionStorage } });
 
         const MOVEMENT_LABELS = {
             receiving: 'รับเข้า',
@@ -2617,22 +2618,30 @@
             const [staffList, setStaffList] = useState([]);
             const [loadingStaff, setLoadingStaff] = useState(true);
             const [selectedId, setSelectedId] = useState('');
-            const [pin, setPin] = useState('');
+            const [password, setPassword] = useState('');
+            const [busy, setBusy] = useState(false);
             const [error, setError] = useState('');
 
             useEffect(() => {
-                client.from('staff').select('*').eq('active', true).order('name').then(({ data }) => {
+                client.rpc('login_names').then(({ data, error }) => {
+                    if (error) setError('โหลดรายชื่อไม่สำเร็จ: ' + error.message);
                     setStaffList(data || []);
                     setLoadingStaff(false);
                 });
             }, []);
 
-            const submit = () => {
+            const submit = async () => {
                 setError('');
                 const staff = staffList.find(s => s.id === selectedId);
                 if (!staff) { setError('เลือกชื่อพนักงาน'); return; }
-                if (!pin || staff.pin_code !== pin) { setError('รหัสไม่ถูกต้อง'); return; }
-                const session = { id: staff.id, name: staff.name, is_admin: !!staff.is_admin };
+                if (!password) { setError('ใส่รหัสผ่าน'); return; }
+                setBusy(true);
+                const auth = await client.auth.signInWithPassword({ email: staff.auth_email, password });
+                if (auth.error) { setBusy(false); setError('รหัสไม่ถูกต้อง'); return; }
+                const me = await client.from('staff').select('id,name,is_admin').eq('id', staff.id).eq('active', true).single();
+                setBusy(false);
+                if (me.error || !me.data) { await client.auth.signOut(); setError('บัญชีนี้ยังใช้งานไม่ได้ ติดต่อแอดมิน'); return; }
+                const session = { id: me.data.id, name: me.data.name, is_admin: !!me.data.is_admin };
                 sessionStorage.setItem('warehouse_staff', JSON.stringify(session));
                 onLogin(session);
             };
@@ -2656,10 +2665,10 @@
                             </select>
                         </div>
                         <div className="form-group">
-                            <label>รหัสผ่าน (PIN)</label>
-                            <input type="password" inputMode="numeric" value={pin} onChange={(e) => setPin(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') submit(); }} />
+                            <label>รหัสผ่าน</label>
+                            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') submit(); }} />
                         </div>
-                        <button onClick={submit} style={{width: '100%'}}>เข้าสู่ระบบ</button>
+                        <button onClick={submit} disabled={busy} style={{width: '100%'}}>{busy ? 'กำลังเข้าสู่ระบบ...' : 'เข้าสู่ระบบ'}</button>
                         {!loadingStaff && staffList.length === 0 && <div style={{fontSize: '12px', color: 'var(--text-muted)', marginTop: '14px'}}>ยังไม่มีรายชื่อพนักงานในระบบ กรุณาติดต่อผู้ดูแลระบบ</div>}
                     </div>
                 </div>
@@ -2668,30 +2677,32 @@
 
         function StaffManagement({ staff, loadData, msg, msgType, flash }) {
             const [name, setName] = useState('');
-            const [pinCode, setPinCode] = useState('');
+            const [authEmail, setAuthEmail] = useState('');
             const [isAdmin, setIsAdmin] = useState(false);
             const [editId, setEditId] = useState(null);
-            const [editVals, setEditVals] = useState({ name: '', pin_code: '', active: true, is_admin: false });
+            const [editVals, setEditVals] = useState({ name: '', auth_email: '', active: true, is_admin: false });
 
             const add = async () => {
-                if (!name.trim() || !pinCode.trim()) { flash('กรอกชื่อและรหัสผ่าน'); return; }
+                if (!name.trim() || !authEmail.trim()) { flash('กรอกชื่อและอีเมลเข้าระบบ'); return; }
                 try {
-                    await client.from('staff').insert([{ name, pin_code: pinCode, is_admin: isAdmin }]);
+                    const { error } = await client.from('staff').insert([{ name, auth_email: authEmail.trim().toLowerCase(), is_admin: isAdmin }]);
+                    if (error) throw error;
                     flash('เพิ่มพนักงานสำเร็จ', 'success');
-                    setName(''); setPinCode(''); setIsAdmin(false);
+                    setName(''); setAuthEmail(''); setIsAdmin(false);
                     await loadData();
                 } catch (err) {
                     flash('Error: ' + err.message, 'error');
                 }
             };
 
-            const startEdit = (s) => { setEditId(s.id); setEditVals({ name: s.name, pin_code: s.pin_code, active: s.active, is_admin: !!s.is_admin }); };
-            const cancelEdit = () => { setEditId(null); setEditVals({ name: '', pin_code: '', active: true, is_admin: false }); };
+            const startEdit = (s) => { setEditId(s.id); setEditVals({ name: s.name, auth_email: s.auth_email || '', active: s.active, is_admin: !!s.is_admin }); };
+            const cancelEdit = () => { setEditId(null); setEditVals({ name: '', auth_email: '', active: true, is_admin: false }); };
 
             const saveEdit = async (s) => {
-                if (!editVals.name.trim() || !editVals.pin_code.trim()) { flash('กรอกชื่อและรหัสผ่าน'); return; }
+                if (!editVals.name.trim() || !editVals.auth_email.trim()) { flash('กรอกชื่อและอีเมลเข้าระบบ'); return; }
                 try {
-                    await client.from('staff').update({ name: editVals.name, pin_code: editVals.pin_code, active: editVals.active, is_admin: editVals.is_admin }).eq('id', s.id);
+                    const { error } = await client.from('staff').update({ name: editVals.name, auth_email: editVals.auth_email.trim().toLowerCase(), active: editVals.active, is_admin: editVals.is_admin }).eq('id', s.id);
+                    if (error) throw error;
                     flash('บันทึกสำเร็จ', 'success');
                     cancelEdit();
                     await loadData();
@@ -2715,6 +2726,7 @@
             return (
                 <div>
                     <h2>จัดการพนักงาน</h2>
+                    <div style={{fontSize: '13px', color: 'var(--text-muted)', marginBottom: '10px'}}>พนักงานใหม่: สร้างบัญชีใน Supabase (Authentication → Users → Add user) ตั้งรหัสที่นั่น แล้วเพิ่มชื่อที่นี่ด้วยอีเมลเดียวกัน</div>
                     {msg && <div className={'alert alert-' + msgType}>{msg}</div>}
                     <div className="grid-2">
                         <div className="form-group">
@@ -2722,8 +2734,8 @@
                             <input type="text" value={name} onChange={(e) => setName(e.target.value)} />
                         </div>
                         <div className="form-group">
-                            <label>รหัสผ่าน (PIN)</label>
-                            <input type="text" value={pinCode} onChange={(e) => setPinCode(e.target.value)} />
+                            <label>อีเมลเข้าระบบ</label>
+                            <input type="email" value={authEmail} onChange={(e) => setAuthEmail(e.target.value)} placeholder="เช่น noi@shop.local" />
                         </div>
                     </div>
                     <div className="form-group">
@@ -2744,8 +2756,8 @@
                                             <input type="text" value={editVals.name} onChange={(e) => setEditVals({...editVals, name: e.target.value})} />
                                         </div>
                                         <div className="form-group">
-                                            <label>รหัสผ่าน (PIN)</label>
-                                            <input type="text" value={editVals.pin_code} onChange={(e) => setEditVals({...editVals, pin_code: e.target.value})} />
+                                            <label>อีเมลเข้าระบบ</label>
+                                            <input type="email" value={editVals.auth_email} onChange={(e) => setEditVals({...editVals, auth_email: e.target.value})} />
                                         </div>
                                     </div>
                                     <div className="form-group">
@@ -2771,7 +2783,7 @@
                                         <strong>{s.name}</strong>
                                         {s.is_admin && <span className="badge badge-adj" style={{marginLeft: '8px'}}>แอดมิน</span>}
                                         {!s.active && <span className="badge badge-out" style={{marginLeft: '8px'}}>ปิดใช้งาน</span>}
-                                        <div style={{fontSize: '12px', color: 'var(--text-muted)'}}>PIN: {s.pin_code}</div>
+                                        <div style={{fontSize: '12px', color: 'var(--text-muted)'}}>{s.auth_email || 'ยังไม่มีบัญชีเข้าระบบ'}</div>
                                     </div>
                                     <div className="row-actions">
                                         <button className="small secondary" onClick={() => startEdit(s)}>แก้ไข</button>
@@ -4335,7 +4347,14 @@
             const [msgType, setMsgType] = useState('error');
             const [receiveSeed, setReceiveSeed] = useState(null);
 
-            useEffect(() => { loadData(); }, []);
+            useEffect(() => {
+                if (!currentStaff) return;
+                client.auth.getSession().then(({ data }) => {
+                    if (data.session) { loadData(); return; }
+                    sessionStorage.removeItem('warehouse_staff');
+                    setCurrentStaff(null);
+                });
+            }, [currentStaff && currentStaff.id]);
 
             const goReceiveFromPo = (seed) => {
                 setReceiveSeed(seed);
@@ -4389,6 +4408,7 @@
 
             const logout = () => {
                 sessionStorage.removeItem('warehouse_staff');
+                client.auth.signOut();
                 setCurrentStaff(null);
             };
 
