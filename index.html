@@ -3088,6 +3088,24 @@
             'พื้นที่ว่าง/คันนา': [[diu], [gly, glu, diq], [gly, glu, diq], [gly]], 'พืชอื่นๆ': [[], [], [], []]
         };
 
+        const SYM_WEED_PHOTOS = [[], [["หญ้าข้าวนก", "https://inaturalist-open-data.s3.amazonaws.com/photos/92151225/medium.jpeg", "https://www.inaturalist.org/observations/57754236", "Zihao Wang", "CC-BY"], ["หญ้าปากควาย", "https://inaturalist-open-data.s3.amazonaws.com/photos/162853835/medium.jpeg", "https://www.inaturalist.org/observations/97877002", "Rafael Medina", "CC-BY"], ["หญ้าตีนกา", "https://inaturalist-open-data.s3.amazonaws.com/photos/559002111/medium.jpg", "https://www.inaturalist.org/observations/309759851", "Duarte Frade", "CC-BY"]], [["ผักโขม", "https://inaturalist-open-data.s3.amazonaws.com/photos/201400161/medium.jpeg", "https://www.inaturalist.org/observations/119121826", "musicinmybrain", "CC0"], ["สาบแร้งสาบกา", "https://inaturalist-open-data.s3.amazonaws.com/photos/313829729/medium.jpeg", "https://www.inaturalist.org/observations/180189076", "sdash", "CC-BY"], ["ผักเบี้ยหิน", "https://inaturalist-open-data.s3.amazonaws.com/photos/195977621/medium.jpeg", "https://www.inaturalist.org/observations/116119970", "Haneesh K M", "CC0"]], [["แห้วหมู", "https://inaturalist-open-data.s3.amazonaws.com/photos/80040129/medium.jpeg", "https://www.inaturalist.org/observations/50408902", "viridian", "CC0"], ["กกทราย", "https://inaturalist-open-data.s3.amazonaws.com/photos/385879465/medium.jpeg", "https://www.inaturalist.org/observations/218083191", "Greg Tasney", "CC-BY-SA"]]];
+        const SYM_PICS = {'หนอนกัดกินใบ / เจาะผล': ['worm', 'fruitworm'], 'เพลี้ยอ่อน เพลี้ยกระโดด แมลงหวี่ขาว': ['aphid', 'hopper', 'whitefly'], 'เพลี้ยแป้ง': ['mealy'], 'ใบหงิกงอขึ้น อาจเป็นเพลี้ยไฟ': ['thrips'], 'ใบหงิกม้วนลง / จุดประ อาจเป็นไร': ['mite'], 'แมลงวันทอง': ['fly'],
+            'ผลเน่า / แอนแทรคโนส (เชื้อรา)': ['anth'], 'ใบจุด ราสนิม ใบไหม้': ['spot', 'rust'], 'โรคไหม้ข้าว': ['blast'], 'ราแป้ง': ['powdery'], 'ราน้ำค้าง': ['downy'], 'รากเน่า โคนเน่า': ['rootrot'], 'เน่าเละ / โรคจากแบคทีเรีย': ['canker']};
+
+        function SymPhotos({ list }) {
+            if (!list.length) return null;
+            return (
+                <div style={{display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap', padding: '6px 0'}}>
+                    {list.map(([name, url, page, author, license]) => (
+                        <a key={url} href={page} target="_blank" rel="noopener noreferrer" title={'รูป: ' + author + ' · iNaturalist (' + license + ')'} style={{textAlign: 'center', textDecoration: 'none', color: '#111'}}>
+                            <img src={url} alt={name} loading="lazy" style={{width: '110px', height: '110px', borderRadius: '50%', objectFit: 'cover', border: '3px solid #ddd', display: 'block'}} />
+                            <span style={{fontSize: '12.5px', fontWeight: 700}}>{name}</span>
+                        </a>
+                    ))}
+                </div>
+            );
+        }
+
         function SymptomAdvisor({ items, stock }) {
             const [crop, setCrop] = useState('');
             const [text, setText] = useState('');
@@ -3142,7 +3160,7 @@
                                     <div style={{fontSize: '18px', fontWeight: 800, color}}>{label}{crop && ' ใน' + crop}</div>
                                     {/ไม้ผล|ยางพารา/.test(crop) && <div style={{color: '#b71c1c', fontWeight: 700, fontSize: '13px'}}>พ่นเฉพาะร่องและโคนต้น ห้ามโดนใบ ยอด หรือเปลือกสีเขียว</div>}
                                     {!crop ? <div style={{color: '#b71c1c', fontWeight: 700, fontSize: '14px'}}>เลือกพืชก่อน — ยาหญ้าผิดพืช พืชตายได้</div> : <div style={grid}>
-                                        {['คุมก่อนงอก', 'ฆ่าหญ้าใบแคบ', 'ฆ่าใบกว้าง', 'ฆ่ากก / แห้วหมู'].map((t, i) => want[i] && card(t, color, t, WEED_TABLE[crop][i].length ? picks(WEED_TABLE[crop][i], true) : <div style={{fontSize: '13px', paddingTop: '4px'}}>{crop === 'พืชอื่นๆ' ? 'พืชนี้ยังไม่มีข้อมูล ให้ดูฉลากหรือถามนักวิชาการเกษตร' : 'ไม่แนะนำยาพ่น เสี่ยงพืชเสียหาย ให้ถอนมือหรือคลุมดิน'}</div>))}
+                                        {['คุมก่อนงอก', 'ฆ่าหญ้าใบแคบ', 'ฆ่าใบกว้าง', 'ฆ่ากก / แห้วหมู'].map((t, i) => want[i] && card(t, color, t, <React.Fragment><SymPhotos list={SYM_WEED_PHOTOS[i]} />{WEED_TABLE[crop][i].length ? picks(WEED_TABLE[crop][i], true) : <div style={{fontSize: '13px', paddingTop: '4px'}}>{crop === 'พืชอื่นๆ' ? 'พืชนี้ยังไม่มีข้อมูล ให้ดูฉลากหรือถามนักวิชาการเกษตร' : 'ไม่แนะนำยาพ่น เสี่ยงพืชเสียหาย ให้ถอนมือหรือคลุมดิน'}</div>}</React.Fragment>))}
                                     </div>}
                                 </div>
                             );
@@ -3153,6 +3171,7 @@
                             <div key={cat} style={{marginTop: '14px'}}>
                                 <div style={{fontSize: '18px', fontWeight: 800, color}}>{label}</div>
                                 <div style={grid}>{list.map(([, , title, look, opts, warn]) => card(title, color, title, <React.Fragment>
+                                    <SymPhotos list={(SYM_PICS[title] || []).map(k => MOA_PHOTOS[k]).filter(Boolean)} />
                                     <div style={{fontSize: '13px', padding: '2px 0 6px'}}>🔍 {look}</div>
                                     {picks(opts)}
                                     <div style={{fontSize: '12.5px', color: '#b71c1c', fontWeight: 700, marginTop: '6px'}}>⚠ {warn}</div>
@@ -3161,6 +3180,7 @@
                         );
                     })}
                     {q && !hits.length && !isWeed && <div style={{marginTop: '12px'}}>ยังไม่รู้จักอาการนี้ ลองกดปุ่มคำด้านบน</div>}
+                    {q && <details style={{fontSize: '12px', color: '#666', marginTop: '8px'}}><summary>เครดิตรูป (iNaturalist)</summary>{[...Object.values(MOA_PHOTOS), ...SYM_WEED_PHOTOS.flat()].map(([name, url, page, author, license]) => <div key={url}><a href={page} target="_blank" rel="noopener noreferrer">{name}: {author}</a> ({license})</div>)}</details>}
                     {q && <div style={{fontSize: '12px', color: '#666', marginTop: '10px'}}>เป็นคำแนะนำเบื้องต้นจากข้อมูลทั่วไป ไม่ใช่การวินิจฉัย ก่อนขายให้เช็กฉลากว่าใช้กับพืชนั้นได้ อัตราผสม และจำนวนวันหยุดพ่นก่อนเก็บ · ชื่อในแถบคือสินค้าในร้าน สีเหลือง = มีสต็อกบันทึกในระบบ</div>}
                 </div>
             );
