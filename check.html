@@ -486,7 +486,7 @@
             chl: ['คลอแรนทรานิลิโพรล (28)', /คลอแรน|chlorantra/i], spn: ['สไปนีโทแรม / สปินโนแซด (5)', /สไปน[ีิ]โท|สปินโนแซด|spineto|spinosad/i], cfp: ['คลอร์ฟีนาเพอร์ (13)', /คลอร์ฟีนาเพอร์|chlorfenapyr/i], ema: ['อีมาเมกติน (6)', /อีมาเม|emamectin/i],
             imi: ['อิมิดาโคลพริด / ไดโนทีฟูแรน / ไทอะมีทอกแซม (4A)', /อิมิดาโคล|ไดโนที|ไทอะมีทอก|imidacl|dinotef|thiametho/i], flo: ['ฟลอนิคามิด (29)', /ฟลอนิค|flonicamid/i], bup: ['บูโพรเฟซิน (16)', /บูโพรเฟ|buprofezin/i],
             aba: ['อะบาเมกติน (6)', /อะบาเมก|abamectin/i], pyr: ['ไพริดาเบน (21A)', /ไพริดาเบน|pyridaben/i], sul: ['กำมะถัน (M02)', /กำมะถัน|ซัลเฟอร์|sulfur(?!on)/i], cyp: ['ไซเพอร์เมทริน (3A)', /ไซเพอร์เมทริน|cypermethrin/i], mal: ['มาลาไทออน (1B)', /มาลาไทออน|malathion/i], meu: ['เมทิลยูจินอล (สารล่อ)', /เมทิลยูจ|methyl eugenol/i],
-            dif: ['ไดฟีโนโคนาโซล ± อะซอกซีสโตรบิน (3+11)', /ไดฟีโน|difeno/i], azo: ['อะซอกซีสโตรบิน / ไพราโคลสโตรบิน (11)', /อะซอกซี|ไพราโคล|azoxy|pyraclos/i], man: ['แมนโคเซบ / โพรพิเนบ (M03)', /แมนโคเซบ|โพรพิเนบ|mancozeb|propineb/i], cop: ['คอปเปอร์ (M01)', /คอปเปอร์|คอปเพอร์|copper/i], met: ['เมทาแลกซิล (4)', /เมทาแลกซิล|metalaxyl/i], fos: ['ฟอสอีทิล / กรดฟอสโฟนิก (P07)', /ฟอสอีทิล|ฟอสโฟ|ฟอสฟอ|fosetyl|phosph(on|or)/i], cym: ['ไซมอกซานิล (27)', /ไซมอกซานิล|cymoxanil/i], tri: ['โพรพิโคนาโซล / เฮกซะโคนาโซล (3)', /โพรพิโคนา|เฮกซะโคนา|ทีบูโคนา|propicona|hexacona|tebucona/i], bla: ['ไอโซโพรไทโอเลน (6) / ไตรไซคลาโซล', /ไอโซโพรไทโอ|ไตรไซคลา|isoprothio|tricyclaz/i]
+            dif: ['ไดฟีโนโคนาโซล ± อะซอกซีสโตรบิน (3+11)', /ไดฟีโน|difeno/i, /ไดฟีโน|อะซอกซี/], azo: ['อะซอกซีสโตรบิน / ไพราโคลสโตรบิน (11)', /อะซอกซี|ไพราโคล|azoxy|pyraclos/i], man: ['แมนโคเซบ / โพรพิเนบ (M03)', /แมนโคเซบ|โพรพิเนบ|mancozeb|propineb/i], cop: ['คอปเปอร์ (M01)', /คอปเปอร์|คอปเพอร์|copper/i], met: ['เมทาแลกซิล (4)', /เมทาแลกซิล|metalaxyl/i], fos: ['ฟอสอีทิล / กรดฟอสโฟนิก (P07)', /ฟอสอีทิล|ฟอสโฟ|ฟอสฟอ|fosetyl|phosph(on|or)/i], cym: ['ไซมอกซานิล (27)', /ไซมอกซานิล|cymoxanil/i], tri: ['โพรพิโคนาโซล / เฮกซะโคนาโซล (3)', /โพรพิโคนา|เฮกซะโคนา|ทีบูโคนา|propicona|hexacona|tebucona/i], bla: ['ไอโซโพรไทโอเลน (6) / ไตรไซคลาโซล', /ไอโซโพรไทโอ|ไตรไซคลา|isoprothio|tricyclaz/i]
         };
         // [หมวด, คำที่ใช้จับอาการ, หัวข้อ, ให้สังเกต, [ตัวเลือกสาร], ข้อควรระวัง, เฉพาะพืช]
         const SYM_RULES = [
@@ -507,8 +507,8 @@
             ['dis', /เน่าเละ|เหม็น|ฉ่ำน้ำ|ขอบใบทอง|แบคทีเรีย/, 'เน่าเละ / โรคจากแบคทีเรีย', 'ฉ่ำน้ำ มีเมือก กลิ่นเหม็น', [R.cop], 'ยาเชื้อราส่วนใหญ่ไม่ได้ผล คอปเปอร์ช่วยป้องกันได้บางส่วน'],
             ['dis', /ใบด่าง|ด่างเหลือง|ไวรัส|ใบหงิก/, 'อาจเป็นไวรัส (ไม่มียารักษา)', 'ใบด่างเขียวสลับเหลือง ต้นแคระ', [], 'ถอนต้นที่เป็นทิ้ง และคุมเพลี้ย/แมลงหวี่ขาวที่เป็นพาหะ']
         ];
-        const W = (name, re, note) => [name, re, note];
-        const atz = W('อะทราซีน (5)', /อ[ะา]ทราซีน|atrazine/i), ame = W('อะมีทรีน (5)', /อ[ะา]มีทรีน|ametryn/i), hex = W('เฮกซะซิโนน ± ไดยูรอน (5)', /ซิโนน|hexazinone/i), pdm = W('เพนดิเมทาลิน (3)', /เพนดิเม|pendimeth/i), d24 = W('2,4-ดี (4)', /2,4-ดี|2,4-d|24ดี/i), hal = W('ฮาโลซัลฟูรอน (2)', /ฮาโลซัล|halosul/i), ben = W('เบนทาโซน (6)', /เบนทาโซน|bentazon/i), qui = W('ควิซาโลฟอป (1)', /ควิซาโล|quizalo/i), ala = W('อะลาคลอร์ (15)', /อะลาคลอร์|alachlor/i), ace = W('อะซีโทคลอร์ (15)', /อะซีโทคลอร์|acetochlor/i), but = W('บิวทาคลอร์ (15)', /บิวทาคลอร์|butachlor/i), oxd = W('ออกซาไดอะซอน (14)', /ออกซาไดอะ|oxadiazon/i), oxf = W('ออกซีฟลูออร์เฟน (14)', /ซีฟลู|oxyfluor/i), flu = W('ฟลูมิออกซาซิน (14)', /ฟลูมิออก|flumiox/i), fen = W('ฟีโนซาพรอป (1) ใช้สูตรสำหรับข้าว', /ฟีโนซาพรอป|fenoxaprop/i), bis = W('บิสไพริแบก (2)', /บิสไพริ|bispyrib/i), mes = W('มีโซไตรโอน (27)', /มีโซไตร|mesotrione/i),
+        const W = (name, re, groupRe) => [name, re, groupRe];
+        const atz = W('อะทราซีน (5)', /อ[ะา]ทราซีน|atrazine/i), ame = W('อะมีทรีน (5)', /อ[ะา]มีทรีน|ametryn/i), hex = W('เฮกซะซิโนน ± ไดยูรอน (5)', /ซิโนน|hexazinone/i, /ซิโนน|ไดยูรอน/), pdm = W('เพนดิเมทาลิน (3)', /เพนดิเม|pendimeth/i), d24 = W('2,4-ดี (4)', /2,4-ดี|2,4-d|24ดี/i), hal = W('ฮาโลซัลฟูรอน (2)', /ฮาโลซัล|halosul/i), ben = W('เบนทาโซน (6)', /เบนทาโซน|bentazon/i), qui = W('ควิซาโลฟอป (1)', /ควิซาโล|quizalo/i), ala = W('อะลาคลอร์ (15)', /อะลาคลอร์|alachlor/i), ace = W('อะซีโทคลอร์ (15)', /อะซีโทคลอร์|acetochlor/i), but = W('บิวทาคลอร์ (15)', /บิวทาคลอร์|butachlor/i), oxd = W('ออกซาไดอะซอน (14)', /ออกซาไดอะ|oxadiazon/i), oxf = W('ออกซีฟลูออร์เฟน (14)', /ซีฟลู|oxyfluor/i), flu = W('ฟลูมิออกซาซิน (14)', /ฟลูมิออก|flumiox/i), fen = W('ฟีโนซาพรอป (1) ใช้สูตรสำหรับข้าว', /ฟีโนซาพรอป|fenoxaprop/i), bis = W('บิสไพริแบก (2)', /บิสไพริ|bispyrib/i), mes = W('มีโซไตรโอน (27)', /มีโซไตร|mesotrione/i),
             diu = W('ไดยูรอน (7) บางพืชเท่านั้น', /ไดยูรอน|diuron/i), gly = W('ไกลโฟเซต (9) ฆ่าทุกอย่าง', /ไกลโฟเซต|glyphosate/i), glu = W('กลูโฟซิเนต (10) ฆ่าทุกอย่าง', /กลูโฟซิเนต|glufosinate/i), diq = W('ไดควอต (22) เผาใบ', /ไดควอต|diquat/i);
         // พืช: [คุมก่อนงอก, ฆ่าใบแคบ, ฆ่าใบกว้าง, ฆ่ากก]
         const WEED_TABLE = {
@@ -528,11 +528,13 @@
                     .forEach(p => { const n = p.name.replace(/\s*[\d./]+\s*(ml|cc|l|g|kg|ซีซี|มล\.?|ลิตร|กรัม|กก\.?)(?![a-z])\.?/gi, '').trim(); seen[n] = seen[n] || inStock.has(p.id); });
                 return Object.entries(seen).sort((a, b) => b[1] - a[1]).slice(0, 8);
             };
-            const picks = (list, weed) => list.map(([label, re]) => {
+            const picks = (list, weed) => list.map(([label, re, groupRe]) => {
                 const s = shop(re, weed);
+                const groups = [...new Set(MOA_INDEX.filter(e => e.names.some(n => (groupRe || re).test(n))).map(e => e.sys + ' ' + e.code + ' · ' + e.group))];
                 return (
                     <div key={label} style={{borderTop: '1px solid #eee', padding: '6px 0'}}>
-                        <div style={{fontWeight: 700, fontSize: '14px'}}>{label}</div>
+                        <div style={{fontWeight: 700, fontSize: '14px'}}>{label.replace(/ \((?:\d+[A-Z]?|[MP]\d+)(?:\+\d+)?\)/, '')}</div>
+                        {groups.map(g => <div key={g} style={{fontSize: '12px', color: '#1d4e89', fontWeight: 600}}>กลุ่ม {g}</div>)}
                         {s.length ? <div style={{display: 'flex', gap: '5px', flexWrap: 'wrap', marginTop: '3px'}}>{s.map(([n, has]) => <span key={n} style={{background: has ? '#ffe14d' : '#eee', color: '#111', borderRadius: '6px', padding: '1px 8px', fontSize: '12.5px'}}>{n}</span>)}</div> : <div style={{fontSize: '12px', color: '#999'}}>ไม่พบในร้าน</div>}
                     </div>
                 );
