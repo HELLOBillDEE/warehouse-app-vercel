@@ -3068,6 +3068,8 @@
             ['bug', /เพลี้ยแป้ง|ปุยขาว/, 'เพลี้ยแป้ง', 'ปุยขาวตามข้อและใต้ใบ มักมีมดมาด้วย', [R.imi, R.bup], 'ตัดส่วนที่เป็นมากทิ้ง'],
             ['bug', /เพลี้ยไฟ|หงิกขึ้น|งอขึ้น|ใบหงิก|ยอดหงิก|ผิวกร้าน/, 'ใบหงิกงอขึ้น อาจเป็นเพลี้ยไฟ', 'เคาะยอดบนกระดาษขาว จะเห็นตัวเล็กเรียววิ่ง', [R.spn, R.imi], 'พ่นเย็น ให้โดนยอด สลับกลุ่ม'],
             ['bug', /ไรแดง|ไรขาว|หงิกลง|ม้วนลง|ใบหงิก|ใบกระด้าง|จุดประเหลือง/, 'ใบหงิกม้วนลง / จุดประ อาจเป็นไร', 'ส่องใต้ใบด้วยแว่นขยาย', [R.aba, R.pyr, R.sul], 'กำมะถันห้ามพ่นตอนร้อน ระวังพืชตระกูลแตง'],
+            ['bug', /หอย/, 'หอยเชอรี่', 'กัดกินต้นข้าวในนาที่มีน้ำ พบกลุ่มไข่สีชมพู', [], 'สารกำจัดหอยเป็นพิษต่อปลา ห้ามให้น้ำไหลออกนอกนา', ['ข้าว']],
+            ['bug', /ปลวก|นูนหลวง|ด้วงหนวด/, 'ปลวก / แมลงนูนหลวง / ด้วงอ้อย', 'อ้อยเหี่ยวแห้งเป็นหย่อม รากและโคนถูกกัด', [R.fip], 'สวมถุงมือ กลบดินหลังพ่น', ['อ้อย']],
             ['bug', /(^|[^ห])มด/, 'มด', 'ดูว่ามีเพลี้ยอ่อนหรือเพลี้ยแป้งไหม ถ้ามีต้องกำจัดเพลี้ยด้วย', [R.cyp], 'ฉีดเฉพาะรัง ทางเดิน โคนแปลง ไม่โดนส่วนที่กิน'],
             ['bug', /แมลงวันทอง|แมลงวันผลไม้|ผลร่วง|หนอนในผล/, 'แมลงวันทอง', 'ผลมีรอยเจาะเล็ก เน่า ร่วง มีหนอนข้างใน', [R.meu, R.mal], 'เก็บผลร่วงใส่ถุงปิด ตากแดด และห่อผล'],
             ['dis', /แอนแทรคโนส|กุ้งแห้ง|แผลวง|ผลเน่า|เน่า(?!เละ)/, 'ผลเน่า / แอนแทรคโนส (เชื้อรา)', 'แผลยุบเป็นวงซ้อน มีจุดดำหรือส้ม', [R.dif, R.azo, R.man, R.cop], 'เก็บผลเน่าออกจากแปลง'],
@@ -3095,6 +3097,89 @@
             'ผลเน่า / แอนแทรคโนส (เชื้อรา)': ['anth'], 'ใบจุด ราสนิม ใบไหม้': ['spot', 'rust'], 'โรคไหม้ข้าว': ['blast'], 'ราแป้ง': ['powdery'], 'ราน้ำค้าง': ['downy'], 'รากเน่า โคนเน่า': ['rootrot'], 'เน่าเละ / โรคจากแบคทีเรีย': ['canker']};
 
         const SYM_EXTRA_PHOTOS = {"หนอนแมลงวันชอนใบ (รอยเป็นเส้น)": [["รอยเส้น", "https://inaturalist-open-data.s3.amazonaws.com/photos/320953012/medium.jpeg", "https://www.inaturalist.org/observations/183920658", "Will Kuhn", "CC-BY"], ["ตัวแมลงวัน", "https://inaturalist-open-data.s3.amazonaws.com/photos/104256269/medium.jpg", "https://www.inaturalist.org/observations/64810958", "Steve Kerr", "CC-BY"]], "หนอนผีเสื้อชอนใบ (รอยแผ่กว้าง)": [["ใบส้ม", "https://inaturalist-open-data.s3.amazonaws.com/photos/256618965/medium.jpeg", "https://www.inaturalist.org/observations/148965349", "Helio Lourencini", "CC-BY"], ["รอยใกล้ๆ", "https://inaturalist-open-data.s3.amazonaws.com/photos/739471739/medium.jpg", "https://www.inaturalist.org/observations/402791759", "André Ortiz", "CC-BY"]], "อาจเป็นไวรัส (ไม่มียารักษา)": [["ใบด่างมันสำปะหลัง", "https://inaturalist-open-data.s3.amazonaws.com/photos/529802347/medium.jpg", "https://www.inaturalist.org/observations/294347290", "Nandan Sreejith", "CC-BY"], ["ใบหงิกมะละกอ", "https://inaturalist-open-data.s3.amazonaws.com/photos/476218531/medium.jpg", "https://www.inaturalist.org/observations/265150306", "B. Phalan", "CC-BY"], ["จุดวงแหวนมะละกอ", "https://inaturalist-open-data.s3.amazonaws.com/photos/471025042/medium.jpeg", "https://www.inaturalist.org/observations/262143136", "Ben Jobson", "CC-BY"]], "มด": [["มดคันไฟ", "https://inaturalist-open-data.s3.amazonaws.com/photos/251615409/medium.jpg", "https://www.inaturalist.org/observations/146362785", "Raven (Vesper) Dandridge", "CC0"]]};
+
+        // สรุปจาก "คำแนะนำการใช้สารป้องกันกำจัดศัตรูพืชจากงานวิจัย ปี 2568" กรมวิชาการเกษตร
+        // สาร: [ชื่อ, คำค้นสินค้าในร้าน, กลุ่ม]
+        const D = {
+            spn: ['สไปนีโทแรม 12% SC', /สไปน[ีิ]โท|spinetoram/i, 'IRAC 5'], cyn: ['ไซแอนทรานิลิโพรล 10% OD', /ไซแอนทรานิ|cyantraniliprole/i, 'IRAC 28'],
+            spm: ['สไปโรมีซิเฟน 24% SC', /สไปโรมี|spiromesifen/i, 'IRAC 23'], ema: ['อีมาเมกติน 1.92% EC', /อ[ีิ]มาเมก|emamectin/i, 'IRAC 6'],
+            cfp: ['คลอร์ฟีนาเพอร์ 10% SC', /ฟีนาเพอร์|ฟีนาเพอ|chlorfenapyr/i, 'IRAC 13'], fip: ['ฟิโพรนิล 5% SC', /ฟิโพรนิล|ฟิโฟรนิล|fipronil/i, 'IRAC 2B'],
+            imi: ['อิมิดาโคลพริด 70% WG', /อิมิดาโคล|imidacloprid/i, 'IRAC 4A'], imiL: ['อิมิดาโคลพริด 10% SL', /อิมิดาโคล|imidacloprid/i, 'IRAC 4A'],
+            din: ['ไดโนทีฟูแรน 10% WP', /ไดโนที|dinotefuran/i, 'IRAC 4A'], thi: ['ไทอะมีทอกแซม 25% WG', /ไทอะมีทอก|thiamethoxam/i, 'IRAC 4A'],
+            clo: ['โคลไทอะนิดิน 16% SG', /โคลไทอะ|clothianidin/i, 'IRAC 4A'], ace: ['อะซีทามิพริด 20% SP', /อะซีทามิ|acetamiprid/i, 'IRAC 4A'],
+            sul: ['กำมะถัน 80% WG', /กำมะถัน|ซัลเฟอร์|sulfur(?!on)/i, 'FRAC M02'], ami: ['อะมิทราซ 20% EC', /อะมิทราซ|amitraz/i, 'IRAC 19'],
+            pyr: ['ไพริดาเบน 20% WP', /ไพริดาเบน|pyridaben/i, 'IRAC 21A'], pym: ['ไพมีโทรซีน 50% WG', /ไพมีโทร|pymetrozine/i, 'IRAC 9B'],
+            bup: ['บูโพรเฟซิน 40% SC', /บูโพร|buprofezin/i, 'IRAC 16'], ind: ['อินดอกซาคาร์บ 15% EC', /อินดอกซา|indoxacarb/i, 'IRAC 22A'],
+            chl: ['คลอแรนทรานิลิโพรล 5.17% SC', /คลอแรน|chlorantraniliprole/i, 'IRAC 28'], mfz: ['เมทอกซีฟีโนไซด์ 24% SC', /เมทอกซีฟีโน|methoxyfenozide/i, 'IRAC 18'],
+            luf: ['ลูเฟนนูรอน 5% EC', /ลูเฟน|lufenuron/i, 'IRAC 15'], flf: ['ฟลูเฟนนอกซูรอน 5% EC', /ฟลูเฟนนอก|flufenoxuron/i, 'IRAC 15'],
+            bt: ['บีที (Bacillus thuringiensis)', /บาซิลลัส ?ทูริง|บีที|thuringiensis/i, 'IRAC 11'], flb: ['ฟลูเบนไดอะไมด์ 20% WG', /ฟลูเบนได|flubendiamide/i, 'IRAC 28'],
+            tol: ['โทลเฟนไพแรด 16% EC', /โทลเฟน|tolfenpyrad/i, 'IRAC 21A'], bcf: ['เบตา-ไซฟลูทริน 2.5% EC', /ไซฟลูทริน|cyfluthrin/i, 'IRAC 3A'],
+            eto: ['อีโทเฟนพรอกซ์ 20% EC', /อีโทเฟน|etofenprox/i, 'IRAC 3A'], del: ['เดลทาเมทริน 3% EC', /เดลทาเมท|deltamethrin/i, 'IRAC 3A'],
+            oil: ['ปิโตรเลียมออยล์ 83.9% EC', /ปิโตรเลียม|petroleum|ไวต์ออยล์|ไวท์ออยล์/i, ''], mal: ['มาลาไทออน 83% EC', /มาลาไท|malathion/i, 'IRAC 1B'],
+            car: ['คาร์บาริล 85% WP', /คาร์บาริล|carbaryl/i, 'IRAC 1A'], hex: ['เฮกซีไทอะซอกซ์ 1.8% EC', /เฮกซีไท|hexythiazox/i, 'IRAC 10A'],
+            teb: ['ทีบูเฟนไพแรด 36% EC', /ทีบูเฟน|tebufenpyrad/i, 'IRAC 21A'], cyf: ['ไซฟลูมิโทเฟน 20% EC', /ไซฟลูมิ|cyflumetofen/i, 'IRAC 25A'],
+            pro: ['โพรคลอราซ 45% EC', /โพรคลอราซ|โปรคลอราซ|prochloraz/i, 'FRAC 3'], dif: ['ไดฟีโนโคนาโซล 25% EC', /ไดฟีโน|difenoconazole/i, 'FRAC 3'],
+            azo: ['อะซอกซีสโตรบิน 25% SC', /อะซอกซี|azoxystrobin/i, 'FRAC 11'], pyc: ['ไพราโคลสโตรบิน 25% EC', /ไพราโคล|pyraclostrobin/i, 'FRAC 11'],
+            ipr: ['ไอโพรไดโอน 50% WP', /ไอโพรได|iprodione/i, 'FRAC 2'], ppz: ['โพรพิโคนาโซล 25% EC', /โพรพิโคน|propiconazole/i, 'FRAC 3'],
+            cbx: ['คาร์บอกซิน 75% WP', /คาร์บอกซิน|carboxin/i, 'FRAC 7'], tcl: ['โทลโคลฟอส-เมทิล 50% WP', /โทลโคล|tolclofos/i, 'FRAC 14'],
+            met: ['เมทาแลกซิล 25% WP', /เมทาแลก|เมตาแลก|metalaxyl/i, 'FRAC 4'], fos: ['ฟอสอีทิล-อะลูมิเนียม 80% WP', /ฟอสอีทิล|ฟอสเอทิล|fosetyl/i, 'FRAC P07'],
+            dmm: ['ไดเมโทมอร์ฟ 50% WP', /ไดเมโทมอร์|dimethomorph/i, 'FRAC 40'], man: ['แมนโคเซบ 80% WP', /แมนโคเซบ|mancozeb/i, 'FRAC M03'],
+            cop: ['คอปเปอร์ซัลเฟต 34.5% SC', /คอปเปอร์|copper/i, 'FRAC M01'], nic: ['นิโคลซาไมด์ 83.1% WP', /นิโคลซา|niclosamide/i, ''],
+            mtd: ['เมทัลดีไฮด์ 5% GB', /เมทัลดีไฮด์|metaldehyde/i, ''], sap: ['กากเมล็ดชา (ซาโปนิน 10%)', /กากชา|กากเมล็ดชา|ซาโปนิน|saponin/i, '']
+        };
+        // พืช → หัวข้ออาการ → { note, rows: [[สาร, อัตรา, หมายเหตุ]] }
+        const L = ' / น้ำ 20 ล.';
+        const DOA = {
+            'พริก': {
+                'ใบหงิกงอขึ้น อาจเป็นเพลี้ยไฟ': { note: 'พ่นเมื่อพบเกิน 5 ตัว/ยอด สลับกลุ่มทุก 14 วัน', rows: [['spn','30 มล.'+L],['cyn','40 มล.'+L],['spm','30 มล.'+L],['ema','30 มล.'+L],['cfp','40 มล.'+L,'งดก่อนเก็บ 3 วัน'],['fip','40 มล.'+L],['imi','10 กรัม'+L]] },
+                'ใบหงิกม้วนลง / จุดประ อาจเป็นไร': { note: 'ไรขาวพริก: พ่น 2 ครั้งห่าง 5 วัน เด็ดยอดที่หงิกช่วยได้', rows: [['sul','60–80 กรัม'+L,'เก็บผลสดได้ทันที'],['ami','40–60 มล.'+L],['fip','10–20 มล.'+L],['pyr','10 กรัม'+L]] },
+                'เพลี้ยอ่อน เพลี้ยกระโดด แมลงหวี่ขาว': { note: 'อัตราสำหรับแมลงหวี่ขาว พ่นให้ทั่ว โดยเฉพาะใบล่าง', rows: [['spm','20 มล.'+L],['pym','10 กรัม'+L],['bup','40 มล.'+L],['ace','20 กรัม'+L]] },
+                'หนอนกัดกินใบ / เจาะผล': { note: 'อัตราสำหรับหนอนกระทู้ผัก', rows: [['ind','15 มล.'+L],['chl','20 มล.'+L],['cfp','30 มล.'+L],['ema','20 มล.'+L],['spn','20 มล.'+L],['mfz','20 มล.'+L],['luf','30 มล.'+L],['bt','80 มล.'+L]] },
+                'ผลเน่า / แอนแทรคโนส (เชื้อรา)': { note: 'พ่นเมื่อเริ่มพบ ซ้ำทุก 7 วัน', rows: [['pro','20 มล.'+L],['dif','20 มล.'+L],['azo','10 มล.'+L]] },
+                'รากเน่า โคนเน่า': { note: 'โคนเน่าจากเชื้อ Sclerotium พ่นซ้ำทุก 5 วัน', rows: [['cbx','15 กรัม'+L],['tcl','20 กรัม'+L]] },
+                'แมลงวันทอง': { note: 'พ่นเน้นที่ผลทุก 5–7 วัน หยุดก่อนเก็บ 5–7 วัน', rows: [['oil','60 มล.'+L],['mal','10 มล. + ยีสต์โปรตีน 200 มล. / น้ำ 5 ล.','เหยื่อพิษในกับดักรอบแปลง']] }
+            },
+            'หอม/กระเทียม': {
+                'หนอนแมลงวันชอนใบ (รอยเป็นเส้น)': { note: 'พ่นเมื่อใบถูกทำลายราว 10% ทุก 5–7 วัน', rows: [['ema','15 มล.'+L],['fip','20 มล.'+L],['bcf','20 มล.'+L,'พิษร้ายแรง'],['imiL','20 มล.'+L],['din','20 กรัม'+L],['eto','30 มล.'+L]] },
+                'หนอนกัดกินใบ / เจาะผล': { note: 'อัตราสำหรับหนอนกระทู้หอม', rows: [['tol','40 มล.'+L],['cfp','40 มล.'+L],['cyn','40 มล.'+L],['flb','6 กรัม'+L],['chl','20 มล.'+L],['ind','30 มล.'+L],['bt','200 มล.'+L]] },
+                'ใบหงิกงอขึ้น อาจเป็นเพลี้ยไฟ': { note: 'เพลี้ยไฟหอม พ่นเมื่อพบระบาด', rows: [['spn','20 มล.'+L],['cfp','30 มล.'+L],['tol','40 มล.'+L],['cyn','30 มล.'+L],['fip','40 มล.'+L],['ema','30 มล.'+L]] },
+                'ใบจุด ราสนิม ใบไหม้': { note: 'โรคใบจุดสีม่วง พ่นซ้ำทุก 5 วัน', rows: [['ipr','30 กรัม'+L],['pyc','15 มล.'+L],['azo','15 มล.'+L]] },
+                'เน่าเละ / โรคจากแบคทีเรีย': { note: 'โรคใบแห้งของหอม พ่นซ้ำทุก 7 วัน', rows: [['cop','40 มล.'+L]] }
+            },
+            'ผักกินใบ': {
+                'หนอนกัดกินใบ / เจาะผล': { note: 'คะน้า กะหล่ำ ผักกาด (หนอนใยผัก) สลับกลุ่มทุก 14 วัน', rows: [['spn','40–60 มล.'+L],['cfp','40–60 มล.'+L],['tol','40–60 มล.'+L],['ind','40–60 มล.'+L],['ema','80 มล.'+L],['fip','60–80 มล.'+L,'คะน้างดก่อนเก็บ 10 วัน'],['bt','100 มล. ขึ้นไป'+L]] },
+                'ราน้ำค้าง': { note: 'ผักตระกูลกะหล่ำ พ่นซ้ำทุก 5–7 วัน', rows: [['met','40 กรัม'+L,'ผักกาดขาว งดก่อนเก็บ 14 วัน'],['fos','50 กรัม'+L,'ผักกาดขาว'],['dmm','40 กรัม'+L,'ผักกาดขาว'],['man','40 กรัม'+L,'คะน้า']] },
+                'ใบจุด ราสนิม ใบไหม้': { note: 'โรคใบจุดผักตระกูลกะหล่ำ', rows: [['pyc','15 มล.'+L],['ppz','25 มล.'+L],['ipr','30 กรัม'+L]] }
+            },
+            'ข้าว': {
+                'เพลี้ยอ่อน เพลี้ยกระโดด แมลงหวี่ขาว': { note: 'เพลี้ยกระโดดสีน้ำตาล พ่นเมื่อเกิน 5 ตัว/ต้น', rows: [['bup','30 มล.'+L,'งดก่อนเก็บ 7 วัน'],['eto','20 มล.'+L],['din','20 กรัม'+L,'งดก่อนเก็บ 14 วัน'],['pym','20 กรัม'+L]] },
+                'หนอนกัดกินใบ / เจาะผล': { note: 'หนอนห่อใบ / หนอนกอข้าว', rows: [['fip','50 มล.'+L,'เมื่อใบถูกทำลายเกิน 15%']] },
+                'หอยเชอรี่': { note: 'ในนาต้องมีน้ำขณะใส่ และกันน้ำไม่ให้ไหลออก', rows: [['nic','50 กรัม / ไร่'],['mtd','500 กรัม / ไร่','น้ำลึก 5 ซม.'],['sap','3 กก. / ไร่']] }
+            },
+            'ข้าวโพด': {
+                'หนอนกัดกินใบ / เจาะผล': { note: 'หนอนกระทู้ข้าวโพดลายจุด สลับกลุ่มทุก 30 วัน', rows: [['spn','20 มล.'+L],['ema','20 มล.'+L],['cfp','30 มล.'+L],['ind','30 มล.'+L],['chl','30 มล.'+L],['flb','10 กรัม'+L],['bt','80 มล.'+L,'หนอนเพิ่งฟัก']] },
+                'ใบหงิกงอขึ้น อาจเป็นเพลี้ยไฟ': { note: 'เพลี้ยไฟ พ่นทุก 5 วันจนลดลง', rows: [['fip','20 มล.'+L],['spn','10 มล.'+L]] },
+                'เพลี้ยอ่อน เพลี้ยกระโดด แมลงหวี่ขาว': { note: 'เพลี้ยอ่อน พ่นเฉพาะจุด เมื่อปกคลุมใบเกิน 25%', rows: [['car','50 กรัม'+L],['bcf','40 มล.'+L,'พิษร้ายแรง']] }
+            },
+            'อ้อย': {
+                'หนอนกัดกินใบ / เจาะผล': { note: 'หนอนกออ้อย พ่นเมื่อยอดเหี่ยว 10% 2–3 ครั้ง ห่าง 14 วัน', rows: [['ind','15 มล.'+L],['ema','10 มล.'+L],['chl','20 มล.'+L],['del','10 มล.'+L]] },
+                'ปลวก / แมลงนูนหลวง / ด้วงอ้อย': { note: 'พ่นบนท่อนพันธุ์ตอนปลูกแล้วกลบดิน อ้อยตอพ่นสองข้างกอ', rows: [['fip','80 มล.'+L]] },
+                'เพลี้ยแป้ง': { note: 'ลอกกาบใบก่อนพ่น', rows: [['mal','15 มล.'+L]] }
+            },
+            'มันสำปะหลัง': {
+                'เพลี้ยแป้ง': { note: 'พ่นเฉพาะจุด · ก่อนปลูกให้แช่ท่อนพันธุ์ด้วยไทอะมีทอกแซม 4 กรัม / น้ำ 20 ล. นาน 5–10 นาที', rows: [['thi','4 กรัม'+L],['imi','4 กรัม'+L],['din','20 กรัม'+L],['clo','10 กรัม'+L]] },
+                'ใบหงิกม้วนลง / จุดประ อาจเป็นไร': { note: 'ไรแดง พ่นใต้ใบและบนใบ 1–2 ครั้ง ห่าง 10 วัน', rows: [['hex','40 มล.'+L],['teb','5–10 มล.'+L],['pyr','10–15 กรัม'+L],['cyf','10 มล.'+L],['spm','10 มล.'+L]] }
+            }
+        };
+        const RICE_WARN = 'ข้าว: ห้ามพ่นไซเพอร์เมทริน ไซฮาโลทริน เดลทาเมทริน อะบาเมกติน ไตรอะโซฟอส เพราะทำให้เพลี้ยกระโดดสีน้ำตาลระบาดหนักขึ้น (กรมการข้าว)';
+        const MIX_TIPS = [
+            ['ลำดับการผสม', 'ผง (WP, WG, SG, SP) → SC → SL → EW, ME → EC → สารจับใบใส่ท้ายสุด'],
+            ['น้ำที่ใช้', 'pH 5–7 น้ำด่างทำให้ยาเสื่อมเร็ว · ไม่ผสมหลายตัวถ้าไม่รู้ว่าเข้ากันได้'],
+            ['เวลาพ่น', 'ไม่พ่นตอนแดดจัด ลมแรง ใบเปียกน้ำค้าง หรือหลังฝนใหม่ๆ · ยืนเหนือลม'],
+            ['หัวฉีด', 'แมลง โรค ไร ใช้แบบกรวย · ยาหญ้าใช้แบบพัดหรือแบบปะทะ'],
+            ['กันดื้อยา', 'สลับเลขกลุ่ม ไม่ใช้กลุ่มเดิมซ้ำต่อเนื่อง ใช้อัตราตามฉลาก ไม่พ่นเกินจำเป็น'],
+            ['ยาโรคที่ดื้อง่าย', 'กลุ่ม 1, 2, 4, 7, 11, 21 (เช่น คาร์เบนดาซิม ไอโพรไดโอน เมทาแลกซิล อะซอกซีสโตรบิน) ควรสลับหรือผสมกับ แมนโคเซบ คอปเปอร์ คลอโรทาโลนิล']
+        ];
 
         function SymPhotos({ list }) {
             if (!list.length) return null;
@@ -3132,6 +3217,24 @@
                     </div>
                 );
             });
+            const doaRows = (d, title) => (
+                <div>
+                    <div style={{fontSize: '12.5px', fontWeight: 800, color: '#35801c'}}>📗 อัตราจากกรมวิชาการเกษตร 2568</div>
+                    <div style={{fontSize: '11.5px', color: '#b71c1c', fontWeight: 700}}>อัตรานี้ใช้กับความเข้มข้นและสูตรที่เขียนไว้เท่านั้น ถ้าขวดในร้านต่างสูตร ให้ดูฉลาก</div>
+                    {d.note && <div style={{fontSize: '12.5px', padding: '2px 0 4px'}}>{d.note}</div>}
+                    {d.rows.map(([key, rate, extra]) => {
+                        const [name, re, group] = D[key];
+                        const s = shop(re).filter(([n]) => !(/หนอน/.test(title) && n.includes('เอราทริป')));
+                        return [s.length, (
+                            <div key={key} style={{borderTop: '1px solid #eee', padding: '5px 0'}}>
+                                <div style={{fontWeight: 700, fontSize: '14px'}}>{name} {group && <span style={{fontSize: '11.5px', color: '#1d4e89'}}>({group})</span>}</div>
+                                <div style={{fontSize: '13.5px', fontWeight: 800}}>{rate}{extra && <span style={{fontWeight: 600, color: '#b71c1c'}}> · {extra}</span>}</div>
+                                {s.length ? <div style={{display: 'flex', gap: '5px', flexWrap: 'wrap', marginTop: '3px'}}>{s.map(([n, has]) => <span key={n} style={{background: has ? '#ffe14d' : '#eee', color: '#111', borderRadius: '6px', padding: '1px 8px', fontSize: '12.5px'}}>{n}</span>)}</div> : <div style={{fontSize: '12px', color: '#999'}}>ไม่พบในร้าน</div>}
+                            </div>
+                        )];
+                    }).sort((a, b) => (b[0] > 0) - (a[0] > 0)).map(x => x[1])}
+                </div>
+            );
             const q = text.trim();
             const hits = q ? SYM_RULES.filter(r => r[1].test(q) && (!r[6] || !crop || r[6].includes(crop))) : [];
             const isWeed = /หญ้า|ใบแคบ|ใบกว้าง|วัชพืช|แห้วหมู|กก(?!\.)|คุมก่อน/.test(q);
@@ -3144,7 +3247,7 @@
                 </div>
             );
             const grid = {display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '10px', marginTop: '8px', alignItems: 'start'};
-            const chips = ['ใบหงิก', 'มีหนอน', 'หนอนชอนใบ', 'ใบด่าง', 'ผลเน่า', 'ใบจุด', 'รากเน่า', 'ราแป้ง', 'เพลี้ย', 'มด', 'แมลงวันทอง', 'หญ้าใบแคบ', 'หญ้าใบกว้าง', 'แห้วหมู', 'คุมหญ้า'];
+            const chips = [...(crop === 'ข้าว' ? ['หอยเชอรี่'] : []), ...(crop === 'อ้อย' ? ['ปลวก'] : []), 'ใบหงิก', 'มีหนอน', 'หนอนชอนใบ', 'ใบด่าง', 'ผลเน่า', 'ใบจุด', 'รากเน่า', 'ราแป้ง', 'เพลี้ย', 'มด', 'แมลงวันทอง', 'หญ้าใบแคบ', 'หญ้าใบกว้าง', 'แห้วหมู', 'คุมหญ้า'];
             return (
                 <div style={{marginBottom: '20px', maxWidth: '1100px'}}>
                     <div style={{display: 'flex', gap: '8px', flexWrap: 'wrap'}}>
@@ -3157,6 +3260,11 @@
                     <div style={{display: 'flex', gap: '6px', flexWrap: 'wrap', marginTop: '8px'}}>
                         {chips.map(c => <button key={c} type="button" onClick={() => setText(q.includes(c) ? q.replace(c, '').trim() : (q + ' ' + c).trim())} style={{width: 'auto', padding: '4px 12px', borderRadius: '999px', border: '1px solid var(--border)', cursor: 'pointer', fontSize: '13px', background: q.includes(c) ? '#ffe14d' : '#fff', color: '#111', fontWeight: q.includes(c) ? 800 : 400}}>{c}</button>)}
                     </div>
+                    <details style={{marginTop: '10px', background: '#fff', color: '#111', border: '1px solid var(--border)', borderRadius: '10px', padding: '8px 12px'}}>
+                        <summary style={{cursor: 'pointer', fontWeight: 800}}>🧪 ผสมยาให้ถูก และกันดื้อยา</summary>
+                        {MIX_TIPS.map(([h, t]) => <div key={h} style={{fontSize: '13.5px', padding: '5px 0', borderTop: '1px solid #eee', marginTop: '4px'}}><b>{h}:</b> {t}</div>)}
+                        <div style={{fontSize: '11.5px', color: '#888', marginTop: '4px'}}>ที่มา: เอกสารอบรมการใช้สารเคมีป้องกันกำจัดศัตรูพืช ภาควิชาโรคพืช ม.เกษตรศาสตร์ และกลุ่มงานวิจัยการใช้สารฯ กรมวิชาการเกษตร</div>
+                    </details>
                     {SYM_CATS.map(([cat, label, color]) => {
                         if (cat === 'weed') {
                             if (!isWeed) return null;
@@ -3178,7 +3286,8 @@
                                 <div style={grid}>{list.map(([, , title, look, opts, warn, , source]) => card(title, color, title, <React.Fragment>
                                     <SymPhotos list={SYM_EXTRA_PHOTOS[title] || (SYM_PICS[title] || []).map(k => MOA_PHOTOS[k]).filter(Boolean)} />
                                     <div style={{fontSize: '13px', padding: '2px 0 6px'}}>🔍 {look}</div>
-                                    {picks(opts, false, title)}
+                                    {DOA[crop] && DOA[crop][title] ? doaRows(DOA[crop][title], title) : picks(opts, false, title)}
+                                    {crop === 'ข้าว' && cat === 'bug' && title !== 'หอยเชอรี่' && <div style={{fontSize: '12.5px', background: '#fdecea', color: '#b71c1c', fontWeight: 700, borderRadius: '8px', padding: '6px 8px', marginTop: '6px'}}>⛔ {RICE_WARN}</div>}
                                     <div style={{fontSize: '12.5px', color: '#b71c1c', fontWeight: 700, marginTop: '6px'}}>⚠ {warn}</div>
                                     {source && <div style={{fontSize: '11.5px', color: '#888', marginTop: '4px'}}>ที่มา: {source}</div>}
                                 </React.Fragment>))}</div>
