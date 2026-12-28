@@ -3636,8 +3636,8 @@
             if ((x.copper || y.copper) && !both('copper', 'fosetyl') && !(x.copper && y.copper)) out.push([1, 'สารทองแดงเข้ากับยาอื่นได้ไม่ดีหลายตัว ทดลองในขวดก่อน และเลี่ยงตอนแดดจัด']);
             const ma = mixMoa(a), mb = mixMoa(b);
             const sameAi = ma.some(m => mb.some(n => m.ai.some(z => n.ai.includes(z))));
-            if (sameAi) out.push([2, 'มีสารออกฤทธิ์ตัวเดียวกัน ผสมกันเท่ากับใช้เกินอัตรา เลือกขวดเดียว']);
-            else { const g = ma.filter(m => mb.some(n => n.key === m.key)); if (g.length) out.push([1, 'กลุ่มกลไกเดียวกัน (' + [...new Set(g.map(m => m.key))].join(', ') + ') ไม่ได้ช่วยเพิ่มผล และเร่งดื้อยา']); }
+            if (sameAi) out.push([2, 'สารตัวเดียวกัน ให้เลือกอย่างใดอย่างหนึ่ง ห้ามผสมรวมกัน เพราะเท่ากับเพิ่มอัตราเกินฉลาก']);
+            else { const g = ma.filter(m => mb.some(n => n.key === m.key)); if (g.length) out.push([1, 'กลุ่มเดียวกัน (' + [...new Set(g.map(m => m.key))].join(', ') + ') แนะนำเลือกอย่างใดอย่างหนึ่ง ผสมกันเท่ากับอัดสารกลุ่มเดิมเพิ่ม เสี่ยงพืชเสียหายและดื้อยา (เว้นแต่ฉลากแนะนำให้ผสมกัน)', true]); }
             if (x.herb && y.herb && !sameAi) out.push([1, 'ยาหญ้าสองตัว บางคู่ต้านฤทธิ์กันหรือทำพืชปลูกเสียหาย ดูฉลากว่าแนะนำให้ผสมกัน']);
             return out;
         }
@@ -3659,11 +3659,13 @@
             const list = React.useMemo(() => all.filter(p => p.chemical_group || (p.active_ingredient || '').trim() || /ปุ๋ย|จับใบ|แคลเซียม|โบรอน|ออยล์|\d+-\d+-\d+|\d ?(ml|cc|ซีซี|มล)/i.test(p.name)), [all]);
             const picked = names.map(n => list.find(p => p.name === n.trim())).filter(Boolean);
             const found = [];
-            picked.forEach((a, i) => picked.slice(i + 1).forEach(b => mixPair(a, b).forEach(([lv, why]) => found.push([lv, a.name + ' + ' + b.name, why]))));
+            picked.forEach((a, i) => picked.slice(i + 1).forEach(b => mixPair(a, b).forEach(([lv, why, pickOne]) => found.push([lv, a.name + ' + ' + b.name, why, pickOne]))));
             found.sort((a, b) => b[0] - a[0]);
             const unknown = picked.filter(p => !mixKinds(p).data);
             const level = found.some(f => f[0] === 2) ? 2 : unknown.length ? 3 : found.length ? 1 : 0;
-            const [color, title] = [['#2e7d32', '✅ ผสมได้ ไม่พบข้อห้ามตามกฎทั่วไป'], ['#e65100', '⚠ ผสมได้แบบต้องระวัง'], ['#c62828', '⛔ ห้ามผสมกัน'], ['#616161', '❔ บอกไม่ได้ ไม่มีข้อมูลสาร ให้ดูฉลาก']][level];
+            const pickOne = level === 1 && found.some(f => f[3]);
+            const [color, title0] = [['#2e7d32', '✅ ผสมได้ ไม่พบข้อห้ามตามกฎทั่วไป'], ['#e65100', '⚠ ผสมได้แบบต้องระวัง'], ['#c62828', '⛔ ห้ามผสมกัน'], ['#616161', '❔ บอกไม่ได้ ไม่มีข้อมูลสาร ให้ดูฉลาก']][level];
+            const title = pickOne ? '⚠ กลุ่มเดียวกัน แนะนำเลือกอย่างใดอย่างหนึ่ง' : title0;
             const set = (i, v) => setNames(names.map((n, j) => j === i ? v : n));
             return (
                 <div style={{border: '2px solid #00838f', borderRadius: '12px', padding: '10px 12px', marginBottom: '12px', maxWidth: '680px', background: '#fff', color: '#111'}}>
@@ -3681,7 +3683,7 @@
                     {picked.length >= 2 && <div style={{marginTop: '10px'}}>
                         <div style={{background: color, color: '#fff', borderRadius: '8px', padding: '8px 12px', fontWeight: 800, fontSize: '16px'}}>{title}</div>
                         {found.map(([lv, pair, why], i) => <div key={i} style={{fontSize: '14px', padding: '5px 0', borderBottom: '1px solid #eee'}}><b style={{color: lv === 2 ? '#c62828' : '#e65100'}}>{lv === 2 ? '⛔' : '⚠'} {pair}</b><br />{why}</div>)}
-                        {level !== 2 && <React.Fragment>
+                        {level !== 2 && !pickOne && <React.Fragment>
                             <div style={{fontWeight: 800, fontSize: '14px', marginTop: '8px'}}>ลำดับใส่ถัง (เติมน้ำครึ่งถังก่อน คนทุกครั้ง)</div>
                             <ol style={{margin: '4px 0', paddingLeft: '22px', fontSize: '14px'}}>{picked.map(p => [mixOrder(p), p]).sort((a, b) => a[0][0] - b[0][0]).map(([[, t], p], i) => <li key={i}>{p.name} <span style={{color: '#666', fontSize: '12.5px'}}>({t})</span></li>)}</ol>
                         </React.Fragment>}
@@ -3738,6 +3740,7 @@
                 <div>
                     <div style={{fontSize: '12.5px', fontWeight: 800, color: '#35801c'}}>📗 อัตราจาก{d.src || 'กรมวิชาการเกษตร 2568'}{sub && ' · ' + sub}</div>
                     <div style={{fontSize: '11.5px', color: '#b71c1c', fontWeight: 700}}>อัตรานี้ใช้กับความเข้มข้นและสูตรที่เขียนไว้เท่านั้น ถ้าขวดในร้านต่างสูตร ให้ดูฉลาก</div>
+                    <div style={{fontSize: '12.5px', background: '#fff3e0', color: '#bf360c', fontWeight: 800, borderRadius: '8px', padding: '5px 8px', margin: '4px 0'}}>☝ สารเดียวกันหรือกลุ่มเลขเดียวกัน เลือกอย่างใดอย่างหนึ่ง ห้ามผสมรวมเพื่อเพิ่มอัตรา</div>
                     {d.note && <div style={{fontSize: '12.5px', padding: '2px 0 4px'}}>{d.note}</div>}
                     {d.rows.map(([key, rate, extra]) => {
                         const [name, re, group] = D[key];
